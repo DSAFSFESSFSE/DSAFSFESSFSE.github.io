@@ -1,0 +1,343 @@
+{
+ "voice": "af_heart",
+ "generatedAt": "2026-10-30T06:36:39.890Z",
+ "steps": {
+  "1": [
+   {
+    "text": "Start with the four post bases. Seat base A under post B.",
+    "file": "step-01-1.wav",
+    "dur": 4.28
+   },
+   {
+    "text": "Run three AA bolts through the side connections at each base, and repeat on all four posts.",
+    "file": "step-01-2.wav",
+    "dur": 6.4
+   }
+  ],
+  "2": [
+   {
+    "text": "Join beam halves C1 and C2 with the internal connector C, and fit the upper center bracket E1.",
+    "file": "step-02-1.wav",
+    "dur": 7.23
+   },
+   {
+    "text": "Build two identical beam assemblies.",
+    "file": "step-02-2.wav",
+    "dur": 2.8
+   }
+  ],
+  "3": [
+   {
+    "text": "Fit two C5 double rails along the inner side of each C1 and C2 beam.",
+    "file": "step-03-1.wav",
+    "dur": 5.75
+   },
+   {
+    "text": "Tighten the center tabs and both outer ends with AA bolts.",
+    "file": "step-03-2.wav",
+    "dur": 4.18
+   }
+  ],
+  "4": [
+   {
+    "text": "Now repeat the same joint on the other pair. Connect C3 to C4 with connector C and bracket E1.",
+    "file": "step-04-1.wav",
+    "dur": 7.63
+   },
+   {
+    "text": "Make two beam assemblies.",
+    "file": "step-04-2.wav",
+    "dur": 2
+   }
+  ],
+  "5": [
+   {
+    "text": "Fit the C6 double rails to each C3 and C4 beam.",
+    "file": "step-05-1.wav",
+    "dur": 4.4
+   },
+   {
+    "text": "Secure the center tabs and the outer ends with AA bolts.",
+    "file": "step-05-2.wav",
+    "dur": 4.08
+   }
+  ],
+  "6": [
+   {
+    "text": "Lay the prepared posts and the C1 and C2 beams on the ground as shown.",
+    "file": "step-06-1.wav",
+    "dur": 5.13
+   },
+   {
+    "text": "Join each beam end to a post top with four EE bolts, and build two side frames.",
+    "file": "step-06-2.wav",
+    "dur": 5.85
+   }
+  ],
+  "7": [
+   {
+    "text": "Stand the two side frames up and support them.",
+    "file": "step-07-1.wav",
+    "dur": 2.95
+   },
+   {
+    "text": "Then close the frame with the C3 and C4 beams, four EE bolts at every corner.",
+    "file": "step-07-2.wav",
+    "dur": 6.38
+   }
+  ],
+  "8": [
+   {
+    "text": "Attach two D2 brackets to every post B.",
+    "file": "step-08-1.wav",
+    "dur": 3.35
+   },
+   {
+    "text": "Each bracket takes two CC screws, so eight brackets in total.",
+    "file": "step-08-2.wav",
+    "dur": 4.58
+   }
+  ],
+  "9": [
+   {
+    "text": "At each corner, fit one D and one D1 brace.",
+    "file": "step-09-1.wav",
+    "dur": 3.58
+   },
+   {
+    "text": "One EE at the post bracket, and two AA bolts at the beam end.",
+    "file": "step-09-2.wav",
+    "dur": 4.53
+   }
+  ],
+  "10": [
+   {
+    "text": "Drop corner cover E over each outer beam intersection.",
+    "file": "step-10-1.wav",
+    "dur": 4.1
+   },
+   {
+    "text": "Four AA bolts lock each cover down.",
+    "file": "step-10-2.wav",
+    "dur": 3
+   }
+  ],
+  "11": [
+   {
+    "text": "Build six identical intermediate rafters. One G1 bracket under each G.",
+    "file": "step-11-1.wav",
+    "dur": 5.83
+   },
+   {
+    "text": "At the top end, stack H4 over spacer H2 and G, with H3 underneath, joined by two BB bolts.",
+    "file": "step-11-2.wav",
+    "dur": 8.07
+   }
+  ],
+  "12": [
+   {
+    "text": "Lift four of those rafters onto the roof hub.",
+    "file": "step-12-1.wav",
+    "dur": 3
+   },
+   {
+    "text": "Two AA bolts at each upper attachment, on the four diagonal positions.",
+    "file": "step-12-2.wav",
+    "dur": 5.18
+   }
+  ],
+  "13": [
+   {
+    "text": "Set the hub and its four rafters onto the main frame.",
+    "file": "step-13-1.wav",
+    "dur": 3.58
+   },
+   {
+    "text": "Each G1 bracket takes one AA into the matching inward facing beam bracket.",
+    "file": "step-13-2.wav",
+    "dur": 5.88
+   }
+  ],
+  "14": [
+   {
+    "text": "Now the corner rafters. Fix E3 under E2 with two AA bolts.",
+    "file": "step-14-1.wav",
+    "dur": 5.05
+   },
+   {
+    "text": "Then stack H1 over spacer H2 and E2, with H3 beneath, two BB bolts. Make four.",
+    "file": "step-14-2.wav",
+    "dur": 7.3
+   }
+  ],
+  "15": [
+   {
+    "text": "Install the four corner rafters.",
+    "file": "step-15-1.wav",
+    "dur": 2.48
+   },
+   {
+    "text": "Two AA bolts join each H1 to the hub, and one AA ties each E3 tab to the post top bracket.",
+    "file": "step-15-2.wav",
+    "dur": 7.35
+   }
+  ],
+  "16": [
+   {
+    "text": "Close the roof frame with the last two intermediate rafters.",
+    "file": "step-16-1.wav",
+    "dur": 3.85
+   },
+   {
+    "text": "Two AA at each H4 joint, and one AA at each G1 to beam joint.",
+    "file": "step-16-2.wav",
+    "dur": 5.6
+   }
+  ],
+  "17": [
+   {
+    "text": "Fit crossbars F1 and F2 around the lower edge of the raised roof.",
+    "file": "step-17-1.wav",
+    "dur": 5.38
+   },
+   {
+    "text": "Four F clips at the corner intersections, then AA bolts at the six intermediate and four corner connections.",
+    "file": "step-17-2.wav",
+    "dur": 7.33
+   }
+  ],
+  "18": [
+   {
+    "text": "This is a preparation step. Sort the short side upper and lower panels and their connecting strips.",
+    "file": "step-18-1.wav",
+    "dur": 6.3
+   },
+   {
+    "text": "Confirm the outside face, then remove the protective film.",
+    "file": "step-18-2.wav",
+    "dur": 4.13
+   }
+  ],
+  "19": [
+   {
+    "text": "Sort the long side sets, including the rectangular L2 upper sheets and the N6 lower center sheets.",
+    "file": "step-19-1.wav",
+    "dur": 6.88
+   },
+   {
+    "text": "Check the outside face and the strip drainage direction before peeling the film.",
+    "file": "step-19-2.wav",
+    "dur": 4.93
+   }
+  ],
+  "20": [
+   {
+    "text": "Slide the L and L1 sheets into the H4 support channels.",
+    "file": "step-20-1.wav",
+    "dur": 4.75
+   },
+   {
+    "text": "Fit a J strip along the lower edge of each face, then lock its center joint with K and one AA.",
+    "file": "step-20-2.wav",
+    "dur": 6.83
+   }
+  ],
+  "21": [
+   {
+    "text": "Fit the remaining L and L1 corner sheets with one L2 center sheet on each long face.",
+    "file": "step-21-1.wav",
+    "dur": 6.28
+   },
+   {
+    "text": "Add the J1 edge strips, and tighten the four K connections with AA bolts.",
+    "file": "step-21-2.wav",
+    "dur": 5.53
+   }
+  ],
+  "22": [
+   {
+    "text": "At each upper roof corner, clip one F retainer over the H1 end.",
+    "file": "step-22-1.wav",
+    "dur": 4.88
+   },
+   {
+    "text": "Then drive a single AA bolt.",
+    "file": "step-22-2.wav",
+    "dur": 2.55
+   }
+  ],
+  "23": [
+   {
+    "text": "Set cap M over the ridge, and the M2 insect screen assembly underneath the hub.",
+    "file": "step-23-1.wav",
+    "dur": 5.33
+   },
+   {
+    "text": "Each M1 hook goes up from below with one DD washer at the underside connection.",
+    "file": "step-23-2.wav",
+    "dur": 6.13
+   }
+  ],
+  "24": [
+   {
+    "text": "Clip the connecting strips P and P1 onto the edges of N and N1.",
+    "file": "step-24-1.wav",
+    "dur": 5.35
+   },
+   {
+    "text": "Then slide all eight sheets into the G channels, in toward the F1 and F2 crossbars.",
+    "file": "step-24-2.wav",
+    "dur": 6.35
+   }
+  ],
+  "25": [
+   {
+    "text": "Slide N2 and N3 into the G channels, and join them to the P and P1 strips already fitted.",
+    "file": "step-25-1.wav",
+    "dur": 6.75
+   },
+   {
+    "text": "Match the trimmed corner direction on every face.",
+    "file": "step-25-2.wav",
+    "dur": 3.25
+   }
+  ],
+  "26": [
+   {
+    "text": "Fit P2 and P3 to the matching N4 and N5 triangles.",
+    "file": "step-26-1.wav",
+    "dur": 5.18
+   },
+   {
+    "text": "Then slide them into the corner channels, against the neighbouring N2 and N3 panels.",
+    "file": "step-26-2.wav",
+    "dur": 5.68
+   }
+  ],
+  "27": [
+   {
+    "text": "Join each pair of N6 sheets with a P4 strip.",
+    "file": "step-27-1.wav",
+    "dur": 3.68
+   },
+   {
+    "text": "Then slide both joined sections between the G supports, toward the inner F1 crossbars.",
+    "file": "step-27-2.wav",
+    "dur": 5.9
+   }
+  ],
+  "28": [
+   {
+    "text": "Finish the eaves. Fit Q, Q1 and Q2 around the outer roof edge.",
+    "file": "step-28-1.wav",
+    "dur": 5.2
+   },
+   {
+    "text": "Lock the six G joints with K and AA, and the four E2 corner joints with F and AA.",
+    "file": "step-28-2.wav",
+    "dur": 6.5
+   }
+  ]
+ },
+ "totalSeconds": 286.3
+}

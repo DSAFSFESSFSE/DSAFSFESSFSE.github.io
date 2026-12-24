@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf9f5">
+<title>SVT Smart Manual</title>
+<meta name="description" content="Enter the model number on your carton to open the interactive 3D assembly guide.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c96442' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2 9.5 12 3l10 6.5'/%3E%3Cpath d='M5 11v9M19 11v9M12 11v9'/%3E%3C/svg%3E">
+<script>
+/* Legacy deep links: /?step=N opens the 3D manual directly */
+(function(){ if(/[?&]step=\d/.test(location.search)) location.replace('/g/g30036br04/'+location.search); })();
+</script>
+<style>
+:root{
+  --bg:#faf9f5; --surface:#ffffff; --surface-warm:#fdfcf8;
+  --ink:#141413; --muted:#6f6e68; --soft:#98968d;
+  --line:#e8e6dc; --line-strong:#d9d6c9;
+  --accent:#c96442; --accent-hover:#b5573a; --accent-soft:#f6ebe4;
+  --row-hover:#f4f2ea;
+  --shadow:0 12px 32px rgba(20,20,19,.10), 0 2px 6px rgba(20,20,19,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100svh; display:flex; flex-direction:column; background:var(--bg);
+  font-family:var(--sans); color:var(--ink); -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* progress bar shown while opening a guide */
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;
+  background:linear-gradient(90deg,#c96442,#e09a7c);opacity:0;transition:opacity .2s;z-index:10}
+body.going #bar{opacity:1;animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{transform:scaleX(0)}55%{transform:scaleX(.75)}100%{transform:scaleX(1)}}
+
+/* top bar */
+header.top{
+  display:flex; justify-content:space-between; align-items:center; gap:16px;
+  height:72px; padding:0 clamp(18px,3vw,32px);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  width:36px;height:36px;border-radius:12px;background:var(--accent-soft);
+  display:grid;place-items:center;color:var(--accent);
+}
+.brand-icon svg{width:20px;height:20px}
+.brand strong{display:block;font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:-.1px;color:var(--ink)}
+.brand small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.status{
+  font-size:12px;color:var(--muted); background:var(--surface);
+  border:1px solid var(--line); border-radius:999px; padding:6px 12px;
+}
+
+/* main */
+main{
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px 20px 56px; transform:translateY(-4vh);
+}
+.kicker{
+  font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.2px;
+  background:var(--accent-soft);padding:5px 12px;border-radius:999px;margin-bottom:18px;
+}
+h1{
+  font-family:var(--serif); font-size:34px; font-weight:500; letter-spacing:-.5px;
+  color:var(--ink); margin-bottom:28px; text-align:center; line-height:1.2;
+}
+
+/* picker */
+.picker{position:relative;width:100%;max-width:600px}
+.field{position:relative}
+#q{
+  width:100%; height:56px; padding:0 80px 0 52px; font-size:16px; font-family:inherit; color:var(--ink);
+  background:var(--surface); border:1px solid var(--line-strong); border-radius:22px; outline:none;
+  -webkit-appearance:none; box-shadow:0 1px 2px rgba(20,20,19,.04);
+  transition:box-shadow .18s ease,border-color .18s ease;
+}
+#q::-webkit-search-cancel-button{display:none}
+#q::placeholder{color:var(--soft)}
+#q:focus{border-color:#cfa291;box-shadow:0 0 0 4px rgba(201,100,66,.12)}
+.mag{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--soft);pointer-events:none}
+.caret{position:absolute;right:20px;top:50%;width:16px;height:16px;color:var(--soft);pointer-events:none;transform:translateY(-50%);transition:transform .18s ease}
+.picker.open .caret{transform:translateY(-50%) rotate(180deg)}
+#clear{
+  position:absolute;right:48px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;
+  display:grid;place-items:center;color:var(--muted);font-size:18px;line-height:1;
+}
+#clear:hover{background:var(--row-hover);color:var(--ink)}
+#clear[hidden]{display:none}
+
+.menu{
+  position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:5; margin:0; padding:8px; list-style:none;
+  background:var(--surface-warm); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow);
+  max-height:400px; overflow:auto;
+}
+.menu[hidden]{display:none}
+.opt{
+  display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;
+  padding:10px 12px;border-radius:14px;cursor:pointer;transition:background .12s ease;
+}
+.opt.active{background:var(--row-hover)}
+.thumb{
+  width:76px;height:76px;border-radius:14px;border:1px solid var(--line);background:#fff;
+  object-fit:contain;display:block;padding:4px;
+}
+.opt .code{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:.2px;color:var(--ink)}
+.opt .tag{
+  font-size:11px;font-weight:500;color:var(--accent);background:var(--accent-soft);
+  padding:2px 8px;border-radius:999px;
+}
+.opt .name{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
+.empty{padding:16px 14px;font-size:14px;color:var(--muted);list-style:none}
+
+/* hint */
+.hint{margin-top:20px;font-size:13px;color:var(--muted);text-align:center;line-height:1.6;min-height:22px}
+.hint .err{color:#b4442c}
+
+footer{
+  display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between;
+  padding:18px clamp(18px,4vw,32px); font-size:12px; line-height:1.6; color:var(--soft);
+}
+@media (max-width:560px){
+  header.top{height:64px}
+  .status{display:none}
+  h1{font-size:28px}
+  .opt{grid-template-columns:60px 1fr;gap:12px}
+  .thumb{width:60px;height:60px}
+  #q{height:52px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 9.5 12 3l10 6.5"/><path d="M5 11v9M19 11v9M12 11v9"/>
+      </svg>
+    </span>
+    <div>
+      <strong>SVT Smart Manual</strong>
+      <small>Assembly guides</small>
+    </div>
+  </div>
+  <span class="status">Local preview &middot; engineering review pending</span>
+</header>
+
+<main>
+  <span class="kicker">Product lookup</span>
+  <h1>Find your assembly guide</h1>
+
+  <div class="picker" id="picker">
+    <div class="field">
+      <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/>
+      </svg>
+      <input id="q" type="search" inputmode="search" enterkeyhint="go" spellcheck="false" autocomplete="off"
+             role="combobox" aria-expanded="false" aria-controls="menu" aria-autocomplete="list"
+             placeholder="Enter a model number or pick a product" aria-label="Model number">
+      <button id="clear" type="button" aria-label="Clear" hidden>&times;</button>
+      <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+    </div>
+    <ul class="menu" id="menu" role="listbox" hidden></ul>
+  </div>
+
+  <p class="hint" id="hint">The model number is printed on the carton label.</p>
+</main>
+
+<footer>
+  <span>SVT Outdoor &middot; Smart Manual</span>
+  <span>Review build &mdash; engineering approval pending</span>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var PRODUCTS=[
+    {code:'T1H010201001', name:"10' × 12' Double-roof Hardtop Gazebo with Wood Posts", url:'/g/t1h010201001/', thumb:'/img/t1h010201001-line.jpg'},
+    {code:'G30036BR04', name:'Double-roof Polycarbonate Gazebo', url:'/g/g30036br04/', thumb:'/img/g30036br04.jpg'}
+  ];
+  var picker=document.getElementById('picker'), input=document.getElementById('q'),
+      menu=document.getElementById('menu'), clearBtn=document.getElementById('clear'),
+      hint=document.getElementById('hint'), DEFAULT=hint.innerHTML;
+  var list=[], active=-1;
+
+  function key(s){ return String(s).toUpperCase().replace(/[^A-Z0-9]/g,''); }
+
+  function go(url){
+    document.body.classList.add('going');
+    location.href=url;
+  }
+
+  function exact(raw){
+    var k=key(raw);
+    if(!k) return null;
+    for(var i=0;i<PRODUCTS.length;i++){ if(key(PRODUCTS[i].code)===k) return PRODUCTS[i]; }
+    return null;
+  }
+
+  function matches(raw){
+    var t=String(raw).trim().toLowerCase(), k=key(raw);
+    return PRODUCTS.filter(function(p){
+      if(!t) return true;
+      return (k && key(p.code).indexOf(k)===0) || p.name.toLowerCase().indexOf(t)>=0;
+    });
+  }
+
+  function paintActive(){
+    var items=menu.querySelectorAll('.opt');
+    items.forEach(function(li,i){
+      var on=i===active;
+      li.classList.toggle('active',on);
+      li.setAttribute('aria-selected',on?'true':'false');
+    });
+    if(active>=0 && items[active]){
+      input.setAttribute('aria-activedescendant',items[active].id);
+      items[active].scrollIntoView({block:'nearest'});
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  function render(){
+    list=matches(input.value);
+    active=list.length===1?0:-1;
+    menu.innerHTML='';
+    if(!list.length){
+      var empty=document.createElement('li');
+      empty.className='empty';
+      empty.textContent='No matching model number';
+      menu.appendChild(empty);
+    }
+    list.forEach(function(p,i){
+      var li=document.createElement('li');
+      li.className='opt';
+      li.id='opt'+i;
+      li.setAttribute('role','option');
+      li.dataset.i=String(i);
+      li.innerHTML='<img class="thumb" alt="" src="'+p.thumb+'">'
+        +'<span><span class="code"></span><span class="name"></span></span>';
+      var code=li.querySelector('.code');
+      code.append(p.code);
+      var tag=document.createElement('span');
+      tag.className='tag';
+      tag.textContent='Model no.';
+      code.appendChild(tag);
+      li.querySelector('.name').textContent=p.name;
+      menu.appendChild(li);
+    });
+    paintActive();
+    menu.hidden=false;
+    picker.classList.add('open');
+    input.setAttribute('aria-expanded','true');
+  }
+
+  function close(){
+    menu.hidden=true;
+    picker.classList.remove('open');
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+  }
+
+  function reset(){
+    hint.innerHTML=DEFAULT;
+  }
+
+  function submit(){
+    var raw=input.value.trim();
+    if(!raw) return;
+    if(active>=0 && list[active]) return go(list[active].url);
+    var hit=exact(raw);
+    if(!hit){
+      var m=matches(raw);
+      if(m.length===1) hit=m[0];
+    }
+    if(hit) return go(hit.url);
+    hint.innerHTML='<span class="err">No guide found for &ldquo;'+raw.replace(/[<>&]/g,'')+'&rdquo;. Check the model number on the carton.</span>';
+    input.select();
+  }
+
+  input.addEventListener('focus',function(){ render(); });
+
+  input.addEventListener('input',function(){
+    clearBtn.hidden=!input.value.length;
+    reset();
+    var hit=exact(input.value);
+    if(hit) return go(hit.url);
+    render();
+  });
+
+  input.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+      e.preventDefault();
+      if(menu.hidden) render();
+      if(!list.length) return;
+      if(active<0) active = e.key==='ArrowDown' ? 0 : list.length-1;
+      else active = (active + (e.key==='ArrowDown'?1:-1) + list.length) % list.length;
+      paintActive();
+    } else if(e.key==='Enter'){
+      e.preventDefault();
+      submit();
+    } else if(e.key==='Escape'){
+      if(!menu.hidden){ close(); return; }
+      input.value=''; clearBtn.hidden=true; reset(); input.blur();
+    }
+  });
+
+  input.addEventListener('blur',function(){ close(); });
+
+  menu.addEventListener('mousedown',function(e){
+    var li=e.target.closest('.opt');
+    if(!li) return;
+    e.preventDefault();
+    var p=list[Number(li.dataset.i)];
+    if(p) go(p.url);
+  });
+
+  menu.addEventListener('mousemove',function(e){
+    var li=e.target.closest('.opt');
+    if(!li) return;
+    var i=Number(li.dataset.i);
+    if(i!==active){ active=i; paintActive(); }
+  });
+
+  clearBtn.addEventListener('click',function(){
+    input.value=''; clearBtn.hidden=true; reset(); render(); input.focus();
+  });
+
+  document.addEventListener('keydown',function(e){
+    if(e.key==='/' && document.activeElement!==input){ e.preventDefault(); input.focus(); }
+  });
+
+  if(window.matchMedia('(min-width:900px)').matches) input.focus({preventScroll:true});
+})();
+</script>
+</body>
+</html>
