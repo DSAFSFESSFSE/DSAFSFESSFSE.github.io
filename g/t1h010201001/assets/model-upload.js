@@ -1007,6 +1007,7 @@ function extraModelsOf(rec) {
 
 async function clearSavedModel() {
   try { await dbDel(modelStoreKey()); } catch (_) {}
+  markManifestDone(stepKey);
   savedRecord = null;
   updateSavedUI();
   setNote(`已清除${stepLabel(stepKey)}在本机保存的模型。当前画面仍保留，重新打开页面后不再自动加载。`);
@@ -1016,19 +1017,28 @@ async function restoreSavedModel() {
   if (restoreTried) return;
   restoreTried = true;
   stepKey = readStepKey();
+  const key = stepKey;
   let rec = null;
-  try { rec = await dbGet(modelStoreKey()); } catch (_) { return; }
+  try { rec = await dbGet(modelStoreKey(key)); } catch (_) { return; }
   if (!rec) {
     // 旧版只保存了一个模型：迁移到当前步骤，避免升级后模型丢失
     try {
       const legacy = await dbGet(location.pathname);
       if (legacy && Array.isArray(legacy.files) && legacy.files.length) {
         rec = legacy;
-        await dbPut(modelStoreKey(), legacy);
+        await dbPut(modelStoreKey(key), legacy);
         await dbDel(location.pathname);
       }
     } catch (_) {}
   }
+  if (!rec) {
+    // 首次访问：只下载当前步骤的模型文件
+    try { rec = await fetchManifestStep(key); }
+    catch (e) {
+      if (stepKey === key) setNote('模型下载失败：' + (e && e.message ? e.message : e) + '。请检查网络后刷新重试。', true);
+    }
+  }
+  if (stepKey !== key) return;
   if (!rec || !Array.isArray(rec.files) || !rec.files.length || model) {
     updateSavedUI();
     updateStepUI();
@@ -5109,23 +5119,106 @@ function installHotkeys() {
   });
 }
 
-/* ---------------- 默认存档：新访问者（本机还没有数据）自动导入服务器上的存档 ---------------- */
-const SEED_VERSION = '20261224';
-const SEED_URL = '/g/t1h010201001/default-archive.json';
+/* ---------------- 默认内容：新访问者按步骤按需下载模型，不再整包导入 34 MB 存档 ---------------- */
+const SEED_VERSION = '20261224-lazy1';
+const MANIFEST_URL = '/g/t1h010201001/models/index.json';
+const MANIFEST_DONE_KEY = 't3d-manifest-steps';
+let manifestPromise = null;
 
-async function seedDefaultArchive() {
-  try { if (localStorage.getItem('t3d-seed') === SEED_VERSION) return; } catch (_) { return; }
-  let existing = [];
-  try { existing = await dbList(location.pathname + '::'); } catch (_) { return; }
-  if (existing.some((r) => r && r.rec)) return;
-  let blob = null;
+function loadManifest() {
+  if (!manifestPromise) {
+    manifestPromise = fetch(MANIFEST_URL, { cache: 'no-cache' })
+      .then((r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .catch((e) => { manifestPromise = null; throw e; });
+  }
+  return manifestPromise;
+}
+
+function manifestDoneSet() {
   try {
-    const r = await fetch(SEED_URL, { cache: 'no-cache' });
-    if (!r.ok) return;
-    blob = await r.blob();
-  } catch (_) { return; }
+    const o = JSON.parse(localStorage.getItem(MANIFEST_DONE_KEY) || '{}');
+    return o && typeof o === 'object' ? o : {};
+  } catch (_) { return {}; }
+}
+
+function markManifestDone(key) {
+  try {
+    const o = manifestDoneSet();
+    if (o[key]) return;
+    o[key] = 1;
+    localStorage.setItem(MANIFEST_DONE_KEY, JSON.stringify(o));
+  } catch (_) {}
+}
+
+// 首次访问把全部编辑数据和五金件设置写进本机（约几百 KB，只做一次）；模型在切到对应步骤时再单独下载
+function seedManifestData(m) {
+  try { if (localStorage.getItem('t3d-seed') === SEED_VERSION) return; } catch (_) { return; }
   try { localStorage.setItem('t3d-seed', SEED_VERSION); } catch (_) {}
-  await importArchiveFile(new File([blob], 'default-archive.json', { type: 'application/json' }));
+  const prefix = 't3d-edits:' + location.pathname + ':';
+  Object.entries(m.edits || {}).forEach(([name, value]) => {
+    try { localStorage.setItem(prefix + name, JSON.stringify(value)); } catch (_) {}
+  });
+  if (m.prefs && typeof m.prefs === 'object') {
+    try { if (m.prefs.screwType) localStorage.setItem('t3d-screw-type', String(m.prefs.screwType)); } catch (_) {}
+    try { if (m.prefs.screwRatio) localStorage.setItem('t3d-screw-ratio', String(m.prefs.screwRatio)); } catch (_) {}
+  }
+}
+
+// 取某一步的模型记录；本机已有或该步已处理过（包括用户手动清空）返回 null。
+// 下载失败会抛错，由调用方提示并允许下次重试。
+async function fetchManifestStep(key) {
+  if (manifestDoneSet()[key]) return null;
+  const m = await loadManifest();
+  if (!m || !m.steps || !m.steps[key]) return null;
+  seedManifestData(m);
+  const s = m.steps[key];
+  const cache = new Map();
+  const getBlob = (rel) => {
+    if (cache.has(rel)) return cache.get(rel);
+    const p = fetch(new URL(rel, location.href))
+      .then((r) => {
+        if (!r.ok) throw new Error(rel + ' HTTP ' + r.status);
+        return r.blob();
+      });
+    cache.set(rel, p);
+    return p;
+  };
+  const getFileList = async (list, logicalName) => {
+    const out = [];
+    let first = true;
+    for (const rel of list || []) {
+      const blob = await getBlob(rel);
+      const base = String(rel).split('/').pop();
+      // 主模型沿用原来的模型名（编辑数据按模型名存），其余保持文件名
+      out.push({ name: first && logicalName ? logicalName : base, type: blob.type || 'model/gltf-binary', blob });
+      first = false;
+    }
+    return out;
+  };
+  const files = await getFileList(s.files, s.name);
+  const models = [];
+  for (const sub of s.models || []) {
+    const list = await getFileList(sub.files, sub.name || s.name);
+    if (list.length) models.push({ name: sub.name || s.name || list[0].name, files: list });
+  }
+  if (!files.length && models.length) files.push(...models[0].files);
+  if (!files.length) return null;
+  const name = s.name || files[0].name;
+  if (!models.length) models.push({ name, files });
+  const rec = {
+    name,
+    size: files.reduce((a, f) => a + (f.blob.size || 0), 0),
+    savedAt: Date.now(),
+    files,
+    models,
+    tf: s.tf || null,
+  };
+  try { await dbPut(modelStoreKey(key), rec); } catch (_) {}
+  markManifestDone(key);
+  return rec;
 }
 
 /* ---------------- 启动 ---------------- */
@@ -5135,7 +5228,6 @@ installPlayBridge();
 loadScrewRatio();
 loadScrewType();
 loadSnapEnabled();
-setTimeout(() => { seedDefaultArchive(); }, 1500);
 
 // 调试入口：只有网址带 ?t3ddebug=1 时才暴露，正常使用完全不受影响
 if (/[?&]t3ddebug=1/.test(location.search)) {
@@ -5252,7 +5344,22 @@ function clearStage() {
 
 // 按当前步骤载入对应的模型（各步骤模型完全独立）
 async function loadStepModel() {
-  const rec = await dbGet(modelStoreKey()).catch(() => null);
+  const key = stepKey;
+  let rec = await dbGet(modelStoreKey(key)).catch(() => null);
+  if (!rec) {
+    try { rec = await fetchManifestStep(key); }
+    catch (e) {
+      if (stepKey !== key) return;
+      if (model || savedRecord) clearStage();
+      savedRecord = null;
+      updateSavedUI();
+      updateStepUI();
+      updateTimelineUI();
+      setNote(`${stepLabel(key)}的模型下载失败：${e && e.message ? e.message : e}。请检查网络后重试。`, true);
+      return;
+    }
+  }
+  if (stepKey !== key) return;
 
   if (!rec || !Array.isArray(rec.files) || !rec.files.length) {
     if (model || savedRecord) clearStage();
