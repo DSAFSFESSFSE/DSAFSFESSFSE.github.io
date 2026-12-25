@@ -249,10 +249,13 @@ footer{
   function prefetchGuide(url){
     if(PREFETCHED[url]) return;
     PREFETCHED[url]=1;
-    (GUIDE_FILES[url]||[]).forEach(function(f){
-      fetch(f,{cache:'force-cache'}).catch(function(){});
-    });
+    (GUIDE_FILES[url]||[]).reduce(function(chain,f){
+      return chain.then(function(){
+        return fetch(f,{cache:'force-cache'}).then(function(r){ return r.blob(); }).catch(function(){});
+      });
+    },Promise.resolve());
   }
+  prefetchGuide('/g/t1h010201001/');
 
   function render(){
     list=matches(input.value);
