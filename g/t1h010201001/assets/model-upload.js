@@ -2881,7 +2881,6 @@ function currentClip() {
 function showStepTailFrame() {
   const clip = currentClip();
   if (!clip || !Array.isArray(clip.keys) || clip.keys.length < 2) return false;
-  if (!stepVideos.get(stepKey)) return false;
   const dur = timelineMax(clip);
   playTime = dur;
   applyFrameAt(dur);
@@ -2969,11 +2968,8 @@ function installPlayBridge() {
   document.addEventListener('click', (e) => {
     const btn = e.target && e.target.closest ? e.target.closest('#play, #replay') : null;
     if (!btn) return;
-    if (!stepVideos.get(stepKey)) {                       // 没同步过：保持原页面自己的播放，语音跟着开关
-      if (btn.id === 'play' && listenAudio && !listenAudio.paused) stopListen();
-      else if (btn.id === 'play' && !playing) playStepNarration();
-      return;
-    }
+    // 只要本步有动画帧就接管 Play assembly / 重播，不再依赖本机旧的「已同步」标记
+    // （老访客的缓存里可能缺某一步的 video 标记，否则会落到原站已停用的旧播放逻辑上）
     const clip = currentClip();
     if (!clip || !clip.keys.length || !model) return;
     e.preventDefault();
@@ -3005,7 +3001,7 @@ function installPlayBridge() {
     const tl = e.target;
     if (!tl || tl.id !== 'timeline') return;
     const clip = currentClip();
-    if (!stepVideos.get(stepKey) || !clip || !clip.keys.length || !model) return;
+    if (!clip || !clip.keys.length || !model) return;
     e.stopImmediatePropagation();
     if (playing) stopPlayback();
     const dur = timelineMax(clip);
@@ -5265,7 +5261,7 @@ function installHotkeys() {
 }
 
 /* ---------------- 默认内容：新访问者按步骤按需下载模型，不再整包导入 34 MB 存档 ---------------- */
-const SEED_VERSION = '20261225-merge';
+const SEED_VERSION = '20261226-video-step12';
 const MANIFEST_URL = '/g/t1h010201001/models/index.json';
 const MANIFEST_DONE_KEY = 't3d-manifest-steps';
 let manifestPromise = null;
@@ -5728,6 +5724,9 @@ function watchStep() {
 
 function boot() {
   if (mount()) {
+    // 老访客的模型已在浏览器 IndexedDB 里时不会再走 fetchManifestStep，这里主动补一次
+    // 缺失的编辑/同步标记（只补缺的步骤，不覆盖访客自己的修改）
+    loadManifest().then(seedManifestData).catch(() => {});
     restoreSavedModel();
     setInterval(() => {
       const host = document.querySelector('.canvas-wrap');
