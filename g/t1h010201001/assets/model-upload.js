@@ -304,8 +304,8 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
 
 /* 移动部件标识：跟随部件移动；步骤语音按钮 */
 .t3d-ptags{position:absolute;inset:0;pointer-events:none;z-index:31;overflow:hidden;}
-.t3d-ptag{position:absolute;left:0;top:0;padding:5px 11px;border-radius:999px;background:rgba(255,253,247,.96);
-  border:1px solid #d9cfb8;color:#0b1e3b;font:600 11px/1.2 Arial,Helvetica,sans-serif;white-space:nowrap;
+.t3d-ptag{position:absolute;left:0;top:0;padding:8px 15px;border-radius:999px;background:rgba(255,253,247,.96);
+  border:1px solid #d9cfb8;color:#0b1e3b;font:700 15px/1.2 Arial,Helvetica,sans-serif;white-space:nowrap;
   box-shadow:0 4px 12px rgba(11,30,59,.12);will-change:transform;}
 .t3d-ptag::after{content:'';position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;
   background:#fffdf8;border-right:1px solid #d9cfb8;border-bottom:1px solid #d9cfb8;transform:rotate(45deg);}
@@ -5120,7 +5120,7 @@ function installHotkeys() {
 }
 
 /* ---------------- 默认内容：新访问者按步骤按需下载模型，不再整包导入 34 MB 存档 ---------------- */
-const SEED_VERSION = '20261224-lazy1';
+const SEED_VERSION = '20261225-merge';
 const MANIFEST_URL = '/g/t1h010201001/models/index.json';
 const MANIFEST_DONE_KEY = 't3d-manifest-steps';
 let manifestPromise = null;
@@ -5153,13 +5153,32 @@ function markManifestDone(key) {
   } catch (_) {}
 }
 
-// 首次访问把全部编辑数据和五金件设置写进本机（约几百 KB，只做一次）；模型在切到对应步骤时再单独下载
+// 编辑数据只补本机没有的步骤，不覆盖访问者自己做过的修改
+function mergeSeedEdits(local, value) {
+  const out = local && typeof local === 'object' ? local : { v: 2 };
+  if (!out.v) out.v = 2;
+  Object.entries(value || {}).forEach(([bucket, sv]) => {
+    if (bucket === 'v') return;
+    if (sv && typeof sv === 'object' && !Array.isArray(sv)) {
+      out[bucket] = out[bucket] && typeof out[bucket] === 'object' ? out[bucket] : {};
+      Object.entries(sv).forEach(([sk, v]) => { if (out[bucket][sk] === undefined) out[bucket][sk] = v; });
+    } else if (out[bucket] === undefined) {
+      out[bucket] = sv;
+    }
+  });
+  return out;
+}
+
+// 首次访问把编辑数据和五金件设置写进本机；模型在切到对应步骤时再单独下载
 function seedManifestData(m) {
   try { if (localStorage.getItem('t3d-seed') === SEED_VERSION) return; } catch (_) { return; }
   try { localStorage.setItem('t3d-seed', SEED_VERSION); } catch (_) {}
   const prefix = 't3d-edits:' + location.pathname + ':';
   Object.entries(m.edits || {}).forEach(([name, value]) => {
-    try { localStorage.setItem(prefix + name, JSON.stringify(value)); } catch (_) {}
+    const key = prefix + name;
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
+    try { localStorage.setItem(key, JSON.stringify(mergeSeedEdits(local, value))); } catch (_) {}
   });
   if (m.prefs && typeof m.prefs === 'object') {
     try { if (m.prefs.screwType) localStorage.setItem('t3d-screw-type', String(m.prefs.screwType)); } catch (_) {}
@@ -5236,6 +5255,7 @@ if (/[?&]t3ddebug=1/.test(location.search)) {
     get transform() { return transform; },
     get stepMoves() { return stepMoves; },
     get stepAnim() { return stepAnim; },
+    get stepRotations() { return stepRotations; },
     get cameras() { return cameras; },
     get activeCam() { return activeCam; },
     get keysHeld() { return [...keysHeld]; },
@@ -5398,57 +5418,57 @@ async function loadStepModel() {
 
 /* ---------------- 移动部件标识 + 步骤语音（Zira） ---------------- */
 
-let guideCache = null;
-let guideReady = null;
 let partTagHost = null;
 let partTagItems = [];
 let partTagFor = null;
 let listenAudio = null;
-
-function loadGuideCache() {
-  if (!guideReady) {
-    guideReady = fetch('/g/t1h010201001/guide.json', { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((g) => { guideCache = { parts: (g && g.parts) || [], steps: (g && g.steps) || [] }; })
-      .catch(() => { guideCache = { parts: [], steps: [] }; });
-  }
-  return guideReady;
-}
 
 function movingMeshesOfStep() {
   const ids = new Set([
     ...((stepMoves.get(stepKey) || new Map()).keys()),
     ...((stepRotations.get(stepKey) || new Map()).keys()),
   ]);
+  const clip = currentClip();
+  if (clip && Array.isArray(clip.keys)) {
+    clip.keys.forEach((k) => Object.keys(k.parts || {}).forEach((id) => ids.add(id)));
+  }
   const out = [];
   ids.forEach((id) => {
     const m = meshById.get(Number(id));
-    if (m && m.isMesh && !m.userData.t3dScrew && !m.userData.t3dHw) out.push(m);
+    if (m && m.isMesh) out.push(m);
   });
   return out;
 }
 
-function meshSignature(m) {
-  const g = m.geometry;
-  if (!g || !g.attributes || !g.attributes.position) return null;
-  if (!g.boundingBox) g.computeBoundingBox();
-  const bb = g.boundingBox;
-  const ws = new THREE.Vector3();
-  m.getWorldScale(ws);
-  return [(bb.max.x - bb.min.x) * ws.x, (bb.max.y - bb.min.y) * ws.y, (bb.max.z - bb.min.z) * ws.z].sort((a, b) => a - b);
-}
-
-function matchGuidePart(sig, codes) {
-  let best = null;
-  let bestErr = 0.006;
-  guideCache.parts.forEach((p) => {
-    if (!p.codes || !p.codes.some((c) => codes.has(String(c)))) return;
-    const ps = [...p.size].sort((a, b) => a - b);
-    const err = Math.max(Math.abs(ps[0] - sig[0]), Math.abs(ps[1] - sig[1]), Math.abs(ps[2] - sig[2]));
-    if (err < bestErr) { bestErr = err; best = p; }
-  });
-  return best;
-}
+// 每步一个标识，文字取自说明书该步的部件编号和名称
+const PART_TAG_TEXT = {
+  1: '20 · Post · A2 · Base plate',
+  2: 'C1 · Post brackets',
+  3: '42 / 44 · Long beams',
+  4: '41 / 43 · Short beams · B1',
+  5: 'B3 · Frame brace',
+  6: 'B2 · Corner post (upper)',
+  7: 'B2 · Corner post (lower)',
+  8: '21 / 22 · Eave plates',
+  9: 'F / F1 / F2 · Wall panels',
+  10: 'H · Panels',
+  11: 'C2 / G · Trims',
+  12: 'Panel seams',
+  13: 'J · Panels · K · Cap',
+  14: 'P / P1 · Corners',
+  15: 'E / E1 · Panels',
+  16: 'D · Roof panels',
+  17: 'C2 · Re-lock',
+  18: 'R8 · Roof start',
+  19: 'R7 / R9 · Roof',
+  20: 'N · Hangers',
+  21: 'M / L · Ridge',
+  22: 'R3 · Roof',
+  23: 'R2 / R4 · Rafters',
+  24: 'R1 / R5 · Rafters',
+  25: 'R / R6 · Roof',
+  26: 'Q · Roof panels',
+};
 
 function rebuildPartTags() {
   const key = model ? stepKey + '|' + model.uuid : 'none';
@@ -5459,26 +5479,18 @@ function rebuildPartTags() {
   }
   partTagHost.innerHTML = '';
   partTagItems = [];
-  const gs = guideCache.steps.find((s) => Number(s.number) === Number(String(stepKey).replace('step', '')));
-  if (model && gs) {
-    const codes = new Set(Object.keys(gs.parts || {}).map(String));
-    const groups = new Map();
-    movingMeshesOfStep().forEach((m) => {
-      const sig = meshSignature(m);
-      if (!sig) return;
-      const p = matchGuidePart(sig, codes);
-      if (!p) return;
-      const k = p.codes[0] + '|' + p.label;
-      if (!groups.has(k)) groups.set(k, { text: p.codes[0] + ' · ' + p.label, members: [] });
-      groups.get(k).members.push(m);
-    });
-    groups.forEach((g) => {
-      const el = document.createElement('div');
-      el.className = 't3d-ptag';
-      el.textContent = g.text;
-      partTagHost.appendChild(el);
-      partTagItems.push({ el, members: g.members });
-    });
+  const text = PART_TAG_TEXT[Number(String(stepKey).replace('step', ''))];
+  if (model && text) {
+    let members = movingMeshesOfStep();
+    if (!members.length) {
+      members = [];
+      model.traverse((o) => { if (o.isMesh && o.visible) members.push(o); });
+    }
+    const el = document.createElement('div');
+    el.className = 't3d-ptag';
+    el.textContent = text;
+    partTagHost.appendChild(el);
+    partTagItems.push({ el, members });
   }
   partTagFor = key;
 }
@@ -5494,7 +5506,8 @@ function updatePartTags() {
     _ptSum.set(0, 0, 0);
     let n = 0;
     it.members.forEach((m) => {
-      if (!m.parent || !m.geometry || !m.geometry.boundingBox) return;
+      if (!m.parent || !m.geometry) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
       _ptCenter.copy(m.geometry.boundingBox.getCenter(new THREE.Vector3())).applyMatrix4(m.matrixWorld);
       _ptSum.add(_ptCenter);
       n++;
@@ -5524,7 +5537,7 @@ function playStepNarration() {
 }
 
 function maintainPartTags() {
-  if (!guideCache || !layer) return;
+  if (!layer) return;
   const key = model ? stepKey + '|' + model.uuid : 'none';
   if (partTagFor !== key) rebuildPartTags();
   updatePartTags();
@@ -5546,7 +5559,6 @@ function watchStep() {
 }
 
 function boot() {
-  loadGuideCache();
   if (mount()) {
     restoreSavedModel();
     setInterval(() => {
