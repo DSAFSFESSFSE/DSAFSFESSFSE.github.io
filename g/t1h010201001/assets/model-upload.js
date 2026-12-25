@@ -2886,6 +2886,7 @@ function showStepTailFrame() {
   playTime = dur;
   applyFrameAt(dur);
   syncTimeUI(dur, dur);
+  syncSiteTimeline(dur, dur);
   return true;
 }
 
@@ -2966,10 +2967,11 @@ function playSyncedVideo() {
 
 function installPlayBridge() {
   document.addEventListener('click', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('#play') : null;
+    const btn = e.target && e.target.closest ? e.target.closest('#play, #replay') : null;
     if (!btn) return;
     if (!stepVideos.get(stepKey)) {                       // 没同步过：保持原页面自己的播放，语音跟着开关
-      if (listenAudio && !listenAudio.paused) stopListen(); else playStepNarration();
+      if (btn.id === 'play' && listenAudio && !listenAudio.paused) stopListen();
+      else if (btn.id === 'play' && !playing) playStepNarration();
       return;
     }
     const clip = currentClip();
@@ -2977,7 +2979,40 @@ function installPlayBridge() {
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
-    playSyncedVideo();
+    if (btn.id === 'replay') {
+      if (playing) stopPlayback();
+      playSyncedVideo();
+      return;
+    }
+    if (!playing && !layer.classList.contains('has-model')) {
+      layer.classList.add('has-model');
+      wrap.classList.add('t3d-has-model');
+      ui.querySelector('.t3d-launch-text').textContent = '模型控制';
+      resize();
+    }
+    if (!playing && !rafId) loop();
+    if (playing) {
+      stopPlayback();
+      setNote('已停止播放。');
+      return;
+    }
+    startPlayback();
+    setNote(`播放「${stepLabel(stepKey)}」的动画（由 Play assembly 触发）。`);
+  }, true);
+
+  // 拖动底部进度条 = 跳到该时间点（同步过的步骤由我们接管）
+  document.addEventListener('input', (e) => {
+    const tl = e.target;
+    if (!tl || tl.id !== 'timeline') return;
+    const clip = currentClip();
+    if (!stepVideos.get(stepKey) || !clip || !clip.keys.length || !model) return;
+    e.stopImmediatePropagation();
+    if (playing) stopPlayback();
+    const dur = timelineMax(clip);
+    const t = (Number(tl.value) || 0) / 1000 * dur;
+    playTime = t;
+    applyFrameAt(t);
+    syncTimeUI(t, dur);
   }, true);
 }
 
@@ -3047,6 +3082,17 @@ function renderKeyMarkers() {
   }).join('');
 }
 
+// 页面底部可见的进度条属于原站点，播放/拖动/尾帧时同步它的值 (0–1000)
+function syncSiteTimeline(time, dur) {
+  const tl = document.getElementById('timeline');
+  if (!tl) return;
+  const v = dur > 0 ? Math.min(1000, Math.max(0, Math.round(time / dur * 1000))) : 0;
+  if (tl.value !== String(v)) tl.value = String(v);
+}
+function setSitePlayLabel(playingNow) {
+  const btn = document.getElementById('play');
+  if (btn) btn.textContent = playingNow ? '⏸ Pause' : '▶ Play assembly';
+}
 function syncTimeUI(t, dur) {
   if (!ui) return;
   const seek = ui.querySelector('.t3d-seek');
@@ -3243,6 +3289,8 @@ function startPlayback() {
   const playBtn = ui.querySelector('.t3d-play');
   playBtn.classList.add('on');
   playBtn.textContent = '■ 停止';
+  setSitePlayLabel(true);
+  syncSiteTimeline(0, clip.manual ? clip.keys[clip.keys.length - 1].t : (clip.duration || ANIM_MAX));
   ui.querySelector('.t3d-rec').disabled = true;
   ui.querySelector('.t3d-key').disabled = true;
   ui.querySelector('.t3d-key-del').disabled = true;
@@ -3260,6 +3308,7 @@ function stopPlayback() {
   const playBtn = ui.querySelector('.t3d-play');
   playBtn.classList.remove('on');
   playBtn.textContent = '▶ 播放';
+  setSitePlayLabel(false);
   ui.querySelector('.t3d-rec').disabled = false;
   syncCamRigs();
   updateTimelineUI();
@@ -3748,10 +3797,12 @@ function loop(now) {
         playTime = dur;
         applyFrameAt(playTime);
         syncTimeUI(playTime, timelineMax(clip));
+        syncSiteTimeline(playTime, dur);
         stopPlayback();
       } else {
         applyFrameAt(playTime);
         syncTimeUI(playTime, timelineMax(clip));
+        syncSiteTimeline(playTime, dur);
         if (voiceLive) ui.querySelector('.t3d-time').textContent = `${voice.currentTime.toFixed(1)} / ${voiceSec.toFixed(1)}s`;
       }
     } else {
