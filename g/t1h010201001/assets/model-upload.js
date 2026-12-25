@@ -3655,7 +3655,11 @@ function loop(now) {
     if (clip && clip.keys.length) {
       const last = clip.keys[clip.keys.length - 1];
       const dur = clip.manual ? Math.max(0.1, last.t) : (clip.duration || ANIM_MAX);
-      playTime += dt;
+      const voice = listenAudio;
+      const voiceSec = voice && !voice.paused ? narrationSeconds(voice) : 0;
+      const voiceLive = voiceSec > 0;
+      if (voiceLive) playTime = Math.min(dur, voice.currentTime / voiceSec * dur);
+      else playTime += dt;
       if (playTime >= dur) {
         playTime = dur;
         applyFrameAt(playTime);
@@ -3664,6 +3668,7 @@ function loop(now) {
       } else {
         applyFrameAt(playTime);
         syncTimeUI(playTime, timelineMax(clip));
+        if (voiceLive) ui.querySelector('.t3d-time').textContent = `${voice.currentTime.toFixed(1)} / ${voiceSec.toFixed(1)}s`;
       }
     } else {
       stopPlayback();
@@ -5526,11 +5531,24 @@ function stopListen() {
   if (listenAudio) { listenAudio.pause(); listenAudio = null; }
 }
 
+// 各步语音的时长（秒），与 audio/step-NN.mp3 一一对应；浏览器读不到时长时用它
+const NARRATION_SEC = {
+  1: 17.13, 2: 8.22, 3: 7.22, 4: 7.05, 5: 6.22, 6: 6.58, 7: 7.05, 8: 7.6, 9: 7.2, 10: 6.63,
+  11: 5.13, 12: 5.17, 13: 5.17, 14: 4.92, 15: 4.97, 16: 5.92, 17: 5.33, 18: 4.83, 19: 4.8, 20: 5.38,
+  21: 4.42, 22: 4.28, 23: 5.22, 24: 5.97, 25: 4.53, 26: 6.3,
+};
+
+function narrationSeconds(a) {
+  if (isFinite(a.duration) && a.duration > 0) return a.duration;
+  return NARRATION_SEC[Number(String(stepKey).replace('step', ''))] || 0;
+}
+
 function playStepNarration() {
   stopListen();
   if (!/^step\d+$/.test(stepKey)) return;
   const n = String(Number(String(stepKey).replace('step', ''))).padStart(2, '0');
-  const a = new Audio('/g/t1h010201001/audio/step-' + n + '.wav');
+  const a = new Audio('/g/t1h010201001/audio/step-' + n + '.mp3');
+  a.preload = 'auto';
   a.onended = () => { if (listenAudio === a) listenAudio = null; };
   listenAudio = a;
   a.play().catch(() => { if (listenAudio === a) listenAudio = null; });
