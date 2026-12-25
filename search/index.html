@@ -11,6 +11,20 @@
 /* Legacy deep links: /?step=N opens the 3D manual directly */
 (function(){ if(/[?&]step=\d/.test(location.search)) location.replace('/g/t1h010201001/'+location.search); })();
 </script>
+<script>
+/* Auto-refresh when a newer build is live (GitHub Pages caches HTML for ~10 min). */
+(function(){
+  var CUR='20261226a';
+  try{
+    fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){
+      v=String(v||'').trim(); if(!v||v===CUR) return;
+      var u=new URL(location.href); if(u.searchParams.get('v')===v) return;
+      var k='t3d-ver-'+v; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1');
+      u.searchParams.set('v',v); location.replace(u.pathname+u.search+u.hash);
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 <style>
 :root{
   --bg:#faf9f5; --surface:#ffffff; --surface-warm:#fdfcf8;
@@ -204,9 +218,11 @@ footer{
 
   function key(s){ return String(s).toUpperCase().replace(/[^A-Z0-9]/g,''); }
 
+  var VER={'/g/t1h010201001/':'20261226a'};
   function go(url){
     document.body.classList.add('going');
-    location.href=url;
+    var v=VER[url];
+    location.href=v ? url+'?v='+v : url;
   }
 
   function exact(raw){
