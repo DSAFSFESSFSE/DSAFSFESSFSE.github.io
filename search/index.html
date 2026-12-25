@@ -227,6 +227,33 @@ footer{
     }
   }
 
+  var PREFETCHED={};
+  var GUIDE_FILES={
+    '/g/t1h010201001/':[
+      '/g/t1h010201001/assets/index-B8utQ9Yu.js?v=20261225e',
+      '/g/t1h010201001/assets/index-B32woP8n.css',
+      '/g/t1h010201001/assets/model-upload.js?v=20261225e',
+      '/g/t1h010201001/assets/vendor/three.module.js',
+      '/g/t1h010201001/assets/vendor/jsm/loaders/GLTFLoader.js',
+      '/g/t1h010201001/assets/vendor/jsm/controls/OrbitControls.js',
+      '/g/t1h010201001/assets/vendor/jsm/controls/TransformControls.js',
+      '/g/t1h010201001/assets/vendor/jsm/utils/BufferGeometryUtils.js',
+      '/g/t1h010201001/assets/gazebo.glb',
+      '/g/t1h010201001/assets/c1.glb',
+      '/g/t1h010201001/guide.json',
+      '/g/t1h010201001/models/index.json',
+      '/g/t1h010201001/models/step1-0.glb',
+      '/g/t1h010201001/audio/step-01.mp3'
+    ]
+  };
+  function prefetchGuide(url){
+    if(PREFETCHED[url]) return;
+    PREFETCHED[url]=1;
+    (GUIDE_FILES[url]||[]).forEach(function(f){
+      fetch(f,{cache:'force-cache'}).catch(function(){});
+    });
+  }
+
   function render(){
     list=matches(input.value);
     active=list.length===1?0:-1;
@@ -238,6 +265,7 @@ footer{
       menu.appendChild(empty);
     }
     list.forEach(function(p,i){
+      prefetchGuide(p.url);
       var li=document.createElement('li');
       li.className='opt';
       li.id='opt'+i;

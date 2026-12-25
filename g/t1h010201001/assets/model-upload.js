@@ -1054,6 +1054,19 @@ async function restoreSavedModel() {
   loadFiles(files, { restore: true, tf: rec.tf, extras: extraModelsOf(rec) });
 }
 
+// 后台预取下一步的模型文件，切换步骤时直接从浏览器缓存读取
+function prefetchNextStep() {
+  const n = Number(String(stepKey).replace('step', ''));
+  if (!(n >= 1)) return;
+  loadManifest().then((m) => {
+    const s = m && m.steps && m.steps['step' + (n + 1)];
+    if (!s) return;
+    (s.files || []).forEach((rel) => {
+      fetch(new URL(rel, location.href), { cache: 'force-cache' }).catch(() => {});
+    });
+  }).catch(() => {});
+}
+
 /* ---------------- 复制上一步：模型 + 全部编辑 ---------------- */
 
 // 编辑是按「模型名 + 步骤」分桶存的：把上一步那一桶整段复制到本步
@@ -1835,7 +1848,7 @@ function ensureScene() {
   const h = Math.max(wrap.clientHeight, 2);
 
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(w, h, false);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1868,7 +1881,7 @@ function ensureScene() {
   dirLight = new THREE.DirectionalLight(0xfffdf7, 2.0);
   dirLight.position.set(6, 10, 7);
   dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(2048, 2048);
+  dirLight.shadow.mapSize.set(1024, 1024);
   scene.add(dirLight);
   scene.add(dirLight.target);
 
@@ -2267,6 +2280,7 @@ function loadFiles(files, opts = {}) {
       resize();
 
       const savedCount = (stepEdits.get(stepKey) || new Set()).size;
+      prefetchNextStep();
 
       if (opts.persist) {
         setNote('已加载，正在保存到本机…');
