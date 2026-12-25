@@ -98,10 +98,24 @@ h1{
 }
 .menu[hidden]{display:none}
 .opt{
-  display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;
+  display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center;
   padding:10px 12px;border-radius:14px;cursor:pointer;transition:background .12s ease;
 }
 .opt.active{background:var(--row-hover)}
+.dl{
+  width:44px;height:44px;border-radius:50%;padding:2px;display:grid;place-items:center;flex:none;
+  background:var(--line);transition:background .15s ease;
+}
+.dl-in{
+  width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;
+  color:var(--muted);font-size:11px;font-weight:700;letter-spacing:-.2px;
+}
+.dl svg{width:18px;height:18px}
+.dl:hover .dl-in{color:var(--accent);background:var(--accent-soft)}
+.dl.busy .dl-in,.dl.done .dl-in{background:#fffdf8}
+.dl.busy .dl-in{color:var(--accent)}
+.dl.done .dl-in{color:#2f8f5b}
+.dl.err .dl-in{color:#b4442c}
 .thumb{
   width:76px;height:76px;border-radius:14px;border:1px solid var(--line);background:#fff;
   object-fit:contain;display:block;padding:4px;
@@ -126,8 +140,10 @@ footer{
   header.top{height:64px}
   .status{display:none}
   h1{font-size:28px}
-  .opt{grid-template-columns:60px 1fr;gap:12px}
+  .opt{grid-template-columns:60px 1fr auto;gap:12px}
   .thumb{width:60px;height:60px}
+  .dl{width:38px;height:38px}
+  .dl-in{font-size:10px}
   #q{height:52px}
 }
 </style>
@@ -232,7 +248,7 @@ footer{
     '/g/t1h010201001/':[
       '/g/t1h010201001/assets/index-B8utQ9Yu.js?v=20261225f',
       '/g/t1h010201001/assets/index-B32woP8n.css',
-      '/g/t1h010201001/assets/model-upload.js?v=20261225f',
+      '/g/t1h010201001/assets/model-upload.js?v=20261225g',
       '/g/t1h010201001/assets/vendor/three.module.js',
       '/g/t1h010201001/assets/vendor/jsm/loaders/GLTFLoader.js',
       '/g/t1h010201001/assets/vendor/jsm/controls/OrbitControls.js',
@@ -246,6 +262,8 @@ footer{
       '/g/t1h010201001/audio/step-01.mp3'
     ]
   };
+  /* Core files load in the background as soon as this page opens, so picking
+     a product from the list opens quickly. */
   function prefetchGuide(url){
     if(PREFETCHED[url]) return;
     PREFETCHED[url]=1;
@@ -256,6 +274,96 @@ footer{
     },Promise.resolve());
   }
   prefetchGuide('/g/t1h010201001/');
+
+  /* Download button in each product row: pre-download the whole guide
+     (all 26 step models + narration) so every step opens instantly. */
+  var DL={};
+  function fullFileList(url){
+    var core=(GUIDE_FILES[url]||[]).slice();
+    var base=url.replace(/index\.html$/,'');
+    var extra=[];
+    for(var n=1;n<=26;n++){
+      var nn=(n<10?'0':'')+n;
+      extra.push(base+'audio/step-'+nn+'.mp3');
+    }
+    return fetch(base+'models/index.json',{cache:'force-cache'})
+      .then(function(r){ return r.json(); })
+      .then(function(m){
+        var steps=(m&&m.steps)||{};
+        Object.keys(steps).forEach(function(k){
+          var files=(steps[k]&&steps[k].files)||[];
+          files.forEach(function(f){
+            if(String(f).indexOf('models/')!==0) return;
+            var abs=base+f;
+            if(core.indexOf(abs)<0 && extra.indexOf(abs)<0) extra.push(abs);
+          });
+        });
+      })
+      .catch(function(){})
+      .then(function(){ return core.concat(extra); });
+  }
+  function dlState(url){
+    return DL[url]||(DL[url]={state:'idle',done:0,total:0,pct:0,failed:0});
+  }
+  function paintDl(el,st){
+    if(!el) return;
+    var ring=el.querySelector('.dl-in');
+    el.classList.toggle('busy',st.state==='busy');
+    el.classList.toggle('done',st.state==='done');
+    el.classList.toggle('err',st.state==='error');
+    if(st.state==='busy'){
+      var deg=Math.round((st.pct||0)*3.6);
+      el.style.background='conic-gradient(var(--accent) '+deg+'deg, var(--line) 0deg)';
+      ring.textContent=(st.pct||0)+'%';
+      el.title='Downloading\u2026 '+(st.pct||0)+'% ('+(st.done||0)+' / '+(st.total||'?')+' files)';
+      el.setAttribute('aria-label',el.title);
+    } else if(st.state==='done'){
+      el.style.background='#8fc7a3';
+      ring.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+      el.title='Downloaded \u2014 all steps ready. Click to check again.';
+      el.setAttribute('aria-label',el.title);
+    } else {
+      el.style.background='';
+      ring.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>';
+      el.title=st.state==='error'?'Download failed. Click to retry.':'Pre-download this model for faster opening';
+      el.setAttribute('aria-label',el.title);
+    }
+  }
+  function paintAllDl(){
+    menu.querySelectorAll('.dl').forEach(function(el){
+      paintDl(el,dlState(el.dataset.url));
+    });
+  }
+  function startDownload(url){
+    var st=dlState(url);
+    if(st.state==='busy') return;
+    if(!GUIDE_FILES[url]) return;
+    st.state='busy'; st.done=0; st.total=0; st.pct=0; st.failed=0;
+    paintAllDl();
+    fullFileList(url).then(function(files){
+      st.total=files.length;
+      paintAllDl();
+      return files.reduce(function(chain,f){
+        return chain.then(function(){
+          return fetch(f,{cache:'force-cache'}).then(function(r){
+            if(!r.ok) throw new Error('http '+r.status);
+            return r.blob();
+          }).then(function(){
+            st.done++; st.pct=Math.round(st.done/st.total*100); paintAllDl();
+          }).catch(function(){
+            st.done++; st.failed++; st.pct=Math.round(st.done/st.total*95); paintAllDl();
+          });
+        });
+      },Promise.resolve());
+    }).then(function(){
+      st.state=st.failed?'error':'done';
+      if(st.state==='done') st.pct=100;
+      paintAllDl();
+    }).catch(function(){
+      st.state='error';
+      paintAllDl();
+    });
+  }
 
   function render(){
     list=matches(input.value);
@@ -283,6 +391,17 @@ footer{
       tag.textContent='Model no.';
       code.appendChild(tag);
       li.querySelector('.name').textContent=p.name;
+      if(GUIDE_FILES[p.url]){
+        var dl=document.createElement('button');
+        dl.type='button';
+        dl.className='dl';
+        dl.dataset.url=p.url;
+        dl.innerHTML='<span class="dl-in"></span>';
+        dl.setAttribute('aria-label','Pre-download this model for faster opening');
+        dl.title='Pre-download this model for faster opening';
+        li.appendChild(dl);
+        paintDl(dl,dlState(p.url));
+      }
       menu.appendChild(li);
     });
     paintActive();
@@ -346,6 +465,13 @@ footer{
   input.addEventListener('blur',function(){ close(); });
 
   menu.addEventListener('mousedown',function(e){
+    var dl=e.target.closest('.dl');
+    if(dl){
+      e.preventDefault();
+      e.stopPropagation();
+      startDownload(dl.dataset.url);
+      return;
+    }
     var li=e.target.closest('.opt');
     if(!li) return;
     e.preventDefault();

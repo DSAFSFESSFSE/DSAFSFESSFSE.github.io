@@ -70,7 +70,7 @@ const CSS = `
 .t3d-launch:active{transform:translateY(0);}
 .t3d-badge{width:6px;height:6px;border-radius:50%;background:#7fd1a8;}
 .t3d-panel{position:absolute;right:18px;bottom:92px;width:238px;pointer-events:auto;display:none;
-  background:rgba(255,253,247,.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:rgba(255,253,247,.97);
   border:1px solid rgba(11,30,59,.08);border-radius:14px;padding:12px 12px 10px;
   box-shadow:0 14px 34px rgba(11,30,59,.10);font-size:12px;line-height:1.4;
   max-height:calc(100% - 150px);overflow-y:auto;overscroll-behavior:contain;}
@@ -1847,11 +1847,14 @@ function ensureScene() {
   const w = Math.max(wrap.clientWidth, 2);
   const h = Math.max(wrap.clientHeight, 2);
 
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(fitPixelRatio(w, h));
   renderer.setSize(w, h, false);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  // 场景不动时不重画阴影贴图，只有播放、拖动或刚操作过才更新
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(MILK);
@@ -1872,7 +1875,10 @@ function ensureScene() {
   });
 
   controls.addEventListener('end', () => rememberView());
-  controls.addEventListener('change', () => rememberView(1200));
+  controls.addEventListener('change', () => { rememberView(1200); lastInputAt = performance.now(); });
+
+  canvas.addEventListener('wheel', markInput, { passive: true });
+  canvas.addEventListener('pointermove', markInput, { passive: true });
 
   controls.addEventListener('end', () => syncCamRigs());
 
@@ -3146,9 +3152,18 @@ function toggleRecording() {
   else startRecording();
 }
 
+const _frSeen = new Set();
+const _frV1 = new THREE.Vector3();
+const _frV2 = new THREE.Vector3();
+const _frQ0 = new THREE.Quaternion();
+const _frQ1 = new THREE.Quaternion();
+const _frQ2 = new THREE.Quaternion();
+const _frQ3 = new THREE.Quaternion();
+
 function applyFrameAt(time) {
   const clip = currentClip();
   if (!clip || !clip.keys.length || !camera || !controls) return;
+  if (renderer) renderer.shadowMap.needsUpdate = true;
   const keys = clip.keys;
   let k1 = keys[0];
   let k2 = keys[0];
@@ -3162,25 +3177,23 @@ function applyFrameAt(time) {
     if (m.userData.t3dBase) m.position.copy(m.userData.t3dBase);
     if (m.userData.t3dBaseQ) m.quaternion.copy(m.userData.t3dBaseQ);
   });
-  const ids = new Set([
-    ...Object.keys(k1.parts || {}),
-    ...Object.keys(k2.parts || {}),
-    ...Object.keys(k1.rotations || {}),
-    ...Object.keys(k2.rotations || {}),
-  ]);
-  ids.forEach((id) => {
+  _frSeen.clear();
+  for (const src of [k1.parts, k2.parts, k1.rotations, k2.rotations]) {
+    if (src) for (const id in src) _frSeen.add(id);
+  }
+  _frSeen.forEach((id) => {
     const mesh = meshById.get(Number(id));
     if (!mesh) return;
     const base = mesh.userData.t3dBase;
-    const p1 = (k1.parts && k1.parts[id]) ? new THREE.Vector3().fromArray(k1.parts[id]) : base;
-    const p2 = (k2.parts && k2.parts[id]) ? new THREE.Vector3().fromArray(k2.parts[id]) : base;
+    const p1 = (k1.parts && k1.parts[id]) ? _frV1.fromArray(k1.parts[id]) : base;
+    const p2 = (k2.parts && k2.parts[id]) ? _frV2.fromArray(k2.parts[id]) : base;
     if (p1 && p2) mesh.position.copy(p1).lerp(p2, a);
-    const baseQ = mesh.userData.t3dBaseQ || new THREE.Quaternion();
+    const baseQ = mesh.userData.t3dBaseQ || _frQ0;
     const q1 = (k1.rotations && k1.rotations[id])
-      ? new THREE.Quaternion().fromArray(k1.rotations[id]) : baseQ.clone();
+      ? _frQ1.fromArray(k1.rotations[id]) : _frQ3.copy(baseQ);
     const q2 = (k2.rotations && k2.rotations[id])
-      ? new THREE.Quaternion().fromArray(k2.rotations[id]) : baseQ.clone();
-    mesh.quaternion.copy(q1.slerp(q2, a));
+      ? _frQ2.fromArray(k2.rotations[id]) : _frQ3.copy(baseQ);
+    mesh.quaternion.copy(q1).slerp(q2, a);
   });
 
   // DD 螺丝跟帧显示：某帧保存时有螺丝，播放到该帧才出现；没有保存螺丝的帧则不显示
@@ -3599,14 +3612,26 @@ function closeModel() {
   );
 }
 
+// 控制帧缓冲总像素数：大屏 + 高分屏时自动降一点渲染倍率，避免显卡吃满掉帧
+const MAX_FRAME_PIXELS = 2300000;
+function fitPixelRatio(w, h) {
+  const dpr = window.devicePixelRatio || 1;
+  const cap = Math.sqrt(MAX_FRAME_PIXELS / Math.max(w * h, 1));
+  return Math.max(0.75, Math.min(dpr, 1.5, cap));
+}
+
 function resize() {
   if (!renderer) return;
   const w = Math.max(wrap.clientWidth, 2);
   const h = Math.max(wrap.clientHeight, 2);
+  const pr = fitPixelRatio(w, h);
+  if (Math.abs(renderer.getPixelRatio() - pr) > 0.01) renderer.setPixelRatio(pr);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.fov = LENS_FOV;
   camera.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate = true;
+  lastInputAt = performance.now();
 }
 
 // 没有模型时的默认舞台视角（看网格），保持 200mm 焦距、只用推拉
@@ -3658,6 +3683,22 @@ function syncCameraClip() {
   camera.updateProjectionMatrix();
 }
 
+// 记录最近一次交互，用来决定是否需要全速渲染；空闲时把重绘降到约 10 帧/秒
+let lastInputAt = 0;
+let lastIdleRender = 0;
+let voiceAnchorVoice = null;
+let voiceAnchorAudio = 0;
+let voiceAnchorPerf = 0;
+function markInput() {
+  lastInputAt = performance.now();
+  if (renderer) renderer.shadowMap.needsUpdate = true;
+}
+if (typeof window !== 'undefined') {
+  ['pointerdown', 'keydown'].forEach((ev) => {
+    window.addEventListener(ev, markInput, { capture: true, passive: true });
+  });
+}
+
 function loop(now) {
   rafId = requestAnimationFrame(loop);
   const t = now || performance.now();
@@ -3672,8 +3713,28 @@ function loop(now) {
       const voice = listenAudio;
       const voiceSec = voice && !voice.paused ? narrationSeconds(voice) : 0;
       const voiceLive = voiceSec > 0;
-      if (voiceLive) playTime = Math.min(dur, voice.currentTime / voiceSec * dur);
-      else playTime += dt;
+      if (voiceLive) {
+        // 用高频的 requestAnimationFrame 时钟推进，音频 currentTime 只做校准：
+        // 避免某些浏览器音频时间更新成块导致的动画一顿一顿
+        const nowSec = t / 1000;
+        const actual = voice.currentTime;
+        if (voiceAnchorVoice !== voice) {
+          voiceAnchorVoice = voice;
+          voiceAnchorAudio = actual;
+          voiceAnchorPerf = nowSec;
+        }
+        let cur = voiceAnchorAudio + (nowSec - voiceAnchorPerf);
+        if (Math.abs(cur - actual) > 0.15) {
+          voiceAnchorAudio = actual;
+          voiceAnchorPerf = nowSec;
+          cur = actual;
+        }
+        const target = Math.min(dur, cur / voiceSec * dur);
+        playTime = Math.max(playTime, target);
+      } else {
+        voiceAnchorVoice = null;
+        playTime += dt;
+      }
       if (playTime >= dur) {
         playTime = dur;
         applyFrameAt(playTime);
@@ -3703,8 +3764,13 @@ function loop(now) {
 
   if (keysHeld.size && !playing) panCameraByKeys(dt);
 
+  const busy = playing || recActive || keysHeld.size > 0 || (t - lastInputAt < 260);
+  if (!busy && t - lastIdleRender < 95) return;   // 空闲降频：画面静止时不必每秒重画 60 次
+  lastIdleRender = t;
+
   controls.update();
   syncCameraClip();
+  if (renderer) renderer.shadowMap.needsUpdate = true;
   maintainPartTags();
   // 仰视时网格线在模型前面会挡住画面，相机转到地面下方就隐藏网格
   if (grid && ground) grid.visible = camera.position.y >= ground.position.y;
@@ -5509,7 +5575,12 @@ function rebuildPartTags() {
     el.className = 't3d-ptag';
     el.textContent = text;
     partTagHost.appendChild(el);
-    partTagItems.push({ el, members });
+    // 预存每个部件的本地中心点，每帧只做矩阵变换，不再反复算包围盒
+    const items = members.map((m) => {
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      return { m, c: m.geometry.boundingBox.getCenter(new THREE.Vector3()) };
+    });
+    partTagItems.push({ el, members: items, lastX: NaN, lastY: NaN });
   }
   partTagFor = key;
 }
@@ -5524,20 +5595,24 @@ function updatePartTags() {
   partTagItems.forEach((it) => {
     _ptSum.set(0, 0, 0);
     let n = 0;
-    it.members.forEach((m) => {
-      if (!m.parent || !m.geometry) return;
-      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-      _ptCenter.copy(m.geometry.boundingBox.getCenter(new THREE.Vector3())).applyMatrix4(m.matrixWorld);
+    for (let i = 0; i < it.members.length; i++) {
+      const mem = it.members[i];
+      const m = mem.m;
+      if (!m.parent || !m.geometry) continue;
+      _ptCenter.copy(mem.c).applyMatrix4(m.matrixWorld);
       _ptSum.add(_ptCenter);
       n++;
-    });
-    if (!n) { it.el.style.display = 'none'; return; }
+    }
+    if (!n) { if (it.el.style.display !== 'none') it.el.style.display = 'none'; return; }
     _ptSum.multiplyScalar(1 / n).project(camera);
-    if (_ptSum.z > 1 || _ptSum.z < -1) { it.el.style.display = 'none'; return; }
-    it.el.style.display = '';
-    const x = Math.min(w - 70, Math.max(70, (_ptSum.x + 1) / 2 * w));
-    const y = Math.min(h - 30, Math.max(44, (1 - _ptSum.y) / 2 * h));
-    it.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-125%)';
+    if (_ptSum.z > 1 || _ptSum.z < -1) { if (it.el.style.display !== 'none') it.el.style.display = 'none'; return; }
+    if (it.el.style.display !== '') it.el.style.display = '';
+    const x = Math.round(Math.min(w - 70, Math.max(70, (_ptSum.x + 1) / 2 * w)) * 2) / 2;
+    const y = Math.round(Math.min(h - 30, Math.max(44, (1 - _ptSum.y) / 2 * h)) * 2) / 2;
+    if (x === it.lastX && y === it.lastY) return;
+    it.lastX = x;
+    it.lastY = y;
+    it.el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-125%)';
   });
 }
 
@@ -5587,6 +5662,7 @@ function watchStep() {
     saveEdits(true);
   }
   stepKey = next;
+  lastInputAt = performance.now();   // 切步骤后先全速渲染一阵，避免新视角延迟出现
   loadStepModel();
 }
 
