@@ -14,7 +14,7 @@
 <script>
 /* Auto-refresh when a newer build is live (GitHub Pages caches HTML for ~10 min). */
 (function(){
-  var CUR='20261226b';
+  var CUR='20261226c';
   try{
     fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){
       v=String(v||'').trim(); if(!v||v===CUR) return;
@@ -208,8 +208,7 @@ footer{
 (function(){
   'use strict';
   var PRODUCTS=[
-    {code:'T1H010201001', name:"10' × 12' Double-roof Hardtop Gazebo with Wood Posts", url:'/g/t1h010201001/', thumb:'/img/t1h010201001-line.jpg'},
-    {code:'G30036BR04', name:'Double-roof Polycarbonate Gazebo', url:'/g/g30036br04/', thumb:'/img/g30036br04.jpg'}
+    {code:'T1H010201001', name:"10' × 12' Double-roof Hardtop Gazebo with Wood Posts", url:'/g/t1h010201001/', thumb:'/img/t1h010201001-line.jpg'}
   ];
   var picker=document.getElementById('picker'), input=document.getElementById('q'),
       menu=document.getElementById('menu'), clearBtn=document.getElementById('clear'),
@@ -218,7 +217,7 @@ footer{
 
   function key(s){ return String(s).toUpperCase().replace(/[^A-Z0-9]/g,''); }
 
-  var VER={'/g/t1h010201001/':'20261226b'};
+  var VER={'/g/t1h010201001/':'20261226c'};
   function go(url){
     document.body.classList.add('going');
     var v=VER[url];
