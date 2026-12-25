@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="/img/oasis-palm-icon.png">
 <script>
 /* Legacy deep links: /?step=N opens the 3D manual directly */
-(function(){ if(/[?&]step=\d/.test(location.search)) location.replace('/g/g30036br04/'+location.search); })();
+(function(){ if(/[?&]step=\d/.test(location.search)) location.replace('/g/t1h010201001/'+location.search); })();
 </script>
 <style>
 :root{
@@ -21,12 +21,13 @@
   --shadow:0 12px 32px rgba(20,20,19,.10), 0 2px 6px rgba(20,20,19,.05);
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --cover:Verdana,Geneva,Tahoma,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{
   min-height:100svh; display:flex; flex-direction:column; background:var(--bg);
-  font-family:var(--sans); color:var(--ink); -webkit-font-smoothing:antialiased;
+  font-family:var(--cover); color:var(--ink); -webkit-font-smoothing:antialiased;
 }
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
@@ -61,35 +62,35 @@ main{
   padding:24px 20px 56px; transform:translateY(-4vh);
 }
 .kicker{
-  font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.2px;
-  background:var(--accent-soft);padding:5px 12px;border-radius:999px;margin-bottom:18px;
+  font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.2px;
+  background:var(--accent-soft);padding:6px 14px;border-radius:999px;margin-bottom:20px;
 }
 .hero-logo{
   display:block;width:220px;height:auto;margin:-6px auto 10px;
 }
 h1{
-  font-family:var(--serif); font-size:34px; font-weight:500; letter-spacing:-.5px;
-  color:var(--ink); margin-bottom:28px; text-align:center; line-height:1.2;
+  font-family:var(--cover); font-size:38px; font-weight:700; letter-spacing:-.8px;
+  color:var(--ink); margin-bottom:30px; text-align:center; line-height:1.22;
 }
 
 /* picker */
-.picker{position:relative;width:100%;max-width:600px}
+.picker{position:relative;width:100%;max-width:640px}
 .field{position:relative}
 #q{
-  width:100%; height:60px; padding:0 80px 0 54px; font-size:20px; font-family:inherit; color:var(--ink);
-  background:var(--surface); border:1px solid var(--line-strong); border-radius:22px; outline:none;
+  width:100%; height:68px; padding:0 84px 0 56px; font-size:22px; font-family:inherit; color:var(--ink);
+  background:var(--surface); border:1px solid var(--line-strong); border-radius:24px; outline:none;
   -webkit-appearance:none; box-shadow:0 1px 2px rgba(20,20,19,.04);
   transition:box-shadow .18s ease,border-color .18s ease;
 }
 #q::-webkit-search-cancel-button{display:none}
 #q::placeholder{color:var(--soft)}
 #q:focus{border-color:#cfa291;box-shadow:0 0 0 4px rgba(201,100,66,.12)}
-.mag{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--soft);pointer-events:none}
-.caret{position:absolute;right:20px;top:50%;width:16px;height:16px;color:var(--soft);pointer-events:none;transform:translateY(-50%);transition:transform .18s ease}
+.mag{position:absolute;left:22px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--soft);pointer-events:none}
+.caret{position:absolute;right:22px;top:50%;width:18px;height:18px;color:var(--soft);pointer-events:none;transform:translateY(-50%);transition:transform .18s ease}
 .picker.open .caret{transform:translateY(-50%) rotate(180deg)}
 #clear{
-  position:absolute;right:48px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;
-  display:grid;place-items:center;color:var(--muted);font-size:18px;line-height:1;
+  position:absolute;right:52px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;color:var(--muted);font-size:20px;line-height:1;
 }
 #clear:hover{background:var(--row-hover);color:var(--ink)}
 #clear[hidden]{display:none}
@@ -97,12 +98,12 @@ h1{
 .menu{
   position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:5; margin:0; padding:8px; list-style:none;
   background:var(--surface-warm); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow);
-  max-height:400px; overflow:auto;
+  max-height:440px; overflow:auto;
 }
 .menu[hidden]{display:none}
 .opt{
-  display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center;
-  padding:10px 12px;border-radius:14px;cursor:pointer;transition:background .12s ease;
+  display:grid;grid-template-columns:84px 1fr auto;gap:16px;align-items:center;
+  padding:12px 12px;border-radius:14px;cursor:pointer;transition:background .12s ease;
 }
 .opt.active{background:var(--row-hover)}
 .dl{
@@ -120,35 +121,40 @@ h1{
 .dl.done .dl-in{color:#2f8f5b}
 .dl.err .dl-in{color:#b4442c}
 .thumb{
-  width:76px;height:76px;border-radius:14px;border:1px solid var(--line);background:#fff;
+  width:84px;height:84px;border-radius:14px;border:1px solid var(--line);background:#fff;
   object-fit:contain;display:block;padding:4px;
 }
-.opt .code{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:.2px;color:var(--ink)}
+.opt .code{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:.1px;color:var(--ink)}
 .opt .tag{
-  font-size:11px;font-weight:500;color:var(--accent);background:var(--accent-soft);
-  padding:2px 8px;border-radius:999px;
+  font-size:12px;font-weight:400;color:var(--accent);background:var(--accent-soft);
+  padding:2px 9px;border-radius:999px;
 }
-.opt .name{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
-.empty{padding:16px 14px;font-size:14px;color:var(--muted);list-style:none}
+.opt .name{display:block;margin-top:6px;font-size:14px;line-height:1.45;color:var(--muted)}
+.empty{padding:16px 14px;font-size:15px;color:var(--muted)}
 
 /* hint */
-.hint{margin-top:20px;font-size:13px;color:var(--muted);text-align:center;line-height:1.6;min-height:22px}
+.hint{margin-top:22px;font-size:15px;color:var(--muted);text-align:center;line-height:1.65;min-height:24px}
 .hint .err{color:#b4442c}
 
 footer{
   display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between;
-  padding:18px clamp(18px,4vw,32px); font-size:12px; line-height:1.6; color:var(--soft);
+  padding:18px clamp(18px,4vw,32px); font-size:13px; line-height:1.6; color:var(--soft);
 }
 @media (max-width:560px){
   header.top{height:64px}
   .status{display:none}
-  h1{font-size:28px}
-  .opt{grid-template-columns:60px 1fr auto;gap:12px}
-  .thumb{width:60px;height:60px}
-  .dl{width:38px;height:38px}
+  h1{font-size:29px;letter-spacing:-.5px}
+  .kicker{font-size:12px;margin-bottom:16px}
+  .opt{grid-template-columns:66px 1fr auto;gap:12px}
+  .thumb{width:66px;height:66px}
+  .dl{width:40px;height:40px}
   .dl-in{font-size:10px}
-  #q{height:56px;font-size:18px}
+  #q{height:60px;font-size:20px;padding:0 78px 0 52px;border-radius:22px}
+  .mag{left:20px;width:20px;height:20px}
+  .caret{right:20px}
+  #clear{right:48px}
   .hero-logo{width:170px;margin-top:0}
+  .hint{font-size:14px}
 }
 </style>
 </head>
@@ -167,7 +173,7 @@ footer{
       </svg>
       <input id="q" type="search" inputmode="search" enterkeyhint="go" spellcheck="false" autocomplete="off"
              role="combobox" aria-expanded="false" aria-controls="menu" aria-autocomplete="list"
-             placeholder="Enter a model number or pick a product" aria-label="Model number">
+             placeholder="Model number or pick a product" aria-label="Model number">
       <button id="clear" type="button" aria-label="Clear" hidden>&times;</button>
       <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m6 9 6 6 6-6"/>
