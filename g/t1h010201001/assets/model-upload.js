@@ -278,6 +278,8 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
 .part{background:#fbf8f1;border-color:#ece6d9;}
 .hardware-card{background:#f7f3e9;border-color:#e6dfd0;}
 .hardware-card.active{background:#f1ebdd;border-color:#d9cdb5;}
+/* 硬件卡片去掉左侧小图标，只保留编号、规格和数量 */
+.hardware-icon{display:none!important;}
 .callout{background:#f7f2e6;border-color:#e2d7c1;color:#5f5744;}
 .review-note{background:#fbf6ea;border-color:#eee3cf;color:#8c7a5c;}
 .ep-btn{background:#f6f2e7;border-color:#e8e1d2;color:#5f594a;}
