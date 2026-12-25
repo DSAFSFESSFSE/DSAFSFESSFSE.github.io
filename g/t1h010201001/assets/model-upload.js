@@ -252,7 +252,16 @@ const CSS = `
 :root{--line:#ece6d9;--muted:#8b8574;background:#faf8f2;}
 body{background:#faf8f2;}
 header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
-.brand-icon{border-color:#ded5c2;}
+/* 品牌图标换成棕榈树岛标，并整体放大 */
+.brand-icon{width:74px!important;height:50px!important;border-radius:14px!important;border-color:#e0d6c4!important;background:#faf5ec;}
+.brand-icon img{display:block;width:66px;height:auto;}
+.brand strong{font-size:21px!important;letter-spacing:.1px;}
+.brand small{font-size:11.5px!important;}
+@media (max-width:760px){
+  .brand-icon{width:56px!important;height:40px!important;border-radius:11px!important;}
+  .brand-icon img{width:48px;}
+  .brand strong{font-size:17px!important;}
+}
 .brand small{color:#a39c8a;}
 .status{color:#a39c8a;}
 .header-link{color:#0b1e3b;}

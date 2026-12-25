@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#faf9f5">
 <title>SVT Smart Manual</title>
 <meta name="description" content="Enter the model number on your carton to open the interactive 3D assembly guide.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c96442' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2 9.5 12 3l10 6.5'/%3E%3Cpath d='M5 11v9M19 11v9M12 11v9'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="/img/oasis-palm-icon.png">
 <script>
 /* Legacy deep links: /?step=N opens the 3D manual directly */
 (function(){ if(/[?&]step=\d/.test(location.search)) location.replace('/g/g30036br04/'+location.search); })();
@@ -73,7 +73,7 @@ h1{
 .picker{position:relative;width:100%;max-width:600px}
 .field{position:relative}
 #q{
-  width:100%; height:56px; padding:0 80px 0 52px; font-size:16px; font-family:inherit; color:var(--ink);
+  width:100%; height:60px; padding:0 80px 0 54px; font-size:20px; font-family:inherit; color:var(--ink);
   background:var(--surface); border:1px solid var(--line-strong); border-radius:22px; outline:none;
   -webkit-appearance:none; box-shadow:0 1px 2px rgba(20,20,19,.04);
   transition:box-shadow .18s ease,border-color .18s ease;
@@ -144,27 +144,12 @@ footer{
   .thumb{width:60px;height:60px}
   .dl{width:38px;height:38px}
   .dl-in{font-size:10px}
-  #q{height:52px}
+  #q{height:56px;font-size:18px}
 }
 </style>
 </head>
 <body>
 <div id="bar"></div>
-
-<header class="top">
-  <div class="brand">
-    <span class="brand-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M2 9.5 12 3l10 6.5"/><path d="M5 11v9M19 11v9M12 11v9"/>
-      </svg>
-    </span>
-    <div>
-      <strong>SVT Smart Manual</strong>
-      <small>Assembly guides</small>
-    </div>
-  </div>
-  <span class="status">Local preview &middot; engineering review pending</span>
-</header>
 
 <main>
   <span class="kicker">Product lookup</span>
@@ -246,9 +231,9 @@ footer{
   var PREFETCHED={};
   var GUIDE_FILES={
     '/g/t1h010201001/':[
-      '/g/t1h010201001/assets/index-B8utQ9Yu.js?v=20261225f',
+      '/g/t1h010201001/assets/index-B8utQ9Yu.js?v=20261225g',
       '/g/t1h010201001/assets/index-B32woP8n.css',
-      '/g/t1h010201001/assets/model-upload.js?v=20261225g',
+      '/g/t1h010201001/assets/model-upload.js?v=20261225h',
       '/g/t1h010201001/assets/vendor/three.module.js',
       '/g/t1h010201001/assets/vendor/jsm/loaders/GLTFLoader.js',
       '/g/t1h010201001/assets/vendor/jsm/controls/OrbitControls.js',
