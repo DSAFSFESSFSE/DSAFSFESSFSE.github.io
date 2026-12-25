@@ -2136,7 +2136,9 @@ function registerMeshes(root) {
     o.userData.t3dBaseMat = o.material;
     meshById.set(o.userData.t3dId, o);
     o.castShadow = true;
-    o.receiveShadow = true;
+    // 模型表面不接收自身的阴影贴图采样，避免低分辨率阴影在平整面上产生斑点/条纹；
+    // 仍向地面投射柔和阴影（ground.receiveShadow = true）。
+    o.receiveShadow = false;
     if (o.material) o.material.side = THREE.FrontSide;
   });
 }
@@ -4978,7 +4980,7 @@ function makePlacedScrew(type) {
   }
   const m = new THREE.Mesh(screwGeometry(key), screwMatCache);
   m.castShadow = true;
-  m.receiveShadow = true;
+  m.receiveShadow = false;
   m.userData.t3dScrew = true;
   m.userData.t3dScrewType = key;
   m.userData.t3dBaseMat = screwMatCache;
@@ -5083,7 +5085,7 @@ function makeDupeMesh(src) {
   const c = new THREE.Mesh(src.geometry, mat);
   c.name = src.name || 'copy';
   c.castShadow = true;
-  c.receiveShadow = true;
+  c.receiveShadow = false;
   c.userData.t3dDupe = true;
   c.userData.t3dBaseMat = mat;
   c.userData.t3dHw = Boolean(src.userData.t3dScrew || src.userData.t3dHw);
