@@ -285,7 +285,7 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
 /* 安装说明文字放大，方便老年读者：标题、正文、提示框、零件与五金字号统一加大 */
 .sidebar .kicker{font-size:13px!important;letter-spacing:1.4px;margin-bottom:10px;}
 .sidebar h2{font-size:32px!important;line-height:1.25;margin-bottom:16px;}
-.sidebar .body{font-size:19px!important;line-height:1.7;margin-bottom:26px;}
+.sidebar .body{font-size:23px!important;line-height:1.65;margin-bottom:28px;}
 .sidebar .section-heading{font-size:14px!important;letter-spacing:1.2px;margin-bottom:14px;}
 .sidebar .part{font-size:18px!important;padding:10px 14px;}
 .sidebar .part b{font-size:18px!important;margin-right:10px;}
@@ -296,7 +296,7 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
 .sidebar .hardware-card span.spec{font-size:16px!important;margin-top:6px;}
 .sidebar .hardware-card .qty{font-size:18px!important;}
 .sidebar .empty-hardware{font-size:18px!important;}
-.sidebar .callout{font-size:19px!important;line-height:1.7;padding:16px 18px;}
+.sidebar .callout{font-size:21px!important;line-height:1.65;padding:16px 18px;}
 .sidebar .notes{font-size:18px!important;line-height:1.7;}
 .sidebar .review-note{font-size:17px;line-height:1.7;}
 .sidebar .page-actions button{font-size:18px!important;}
