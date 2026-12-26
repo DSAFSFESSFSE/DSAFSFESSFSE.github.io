@@ -14,7 +14,7 @@
 <script>
 /* Auto-refresh when a newer build is live (GitHub Pages caches HTML for ~10 min). */
 (function(){
-  var CUR='20261226e';
+  var CUR='20261226f';
   try{
     fetch('/version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){
       v=String(v||'').trim(); if(!v||v===CUR) return;
@@ -217,7 +217,7 @@ footer{
 
   function key(s){ return String(s).toUpperCase().replace(/[^A-Z0-9]/g,''); }
 
-  var VER={'/g/t1h010201001/':'20261226e'};
+  var VER={'/g/t1h010201001/':'20261226f'};
   function go(url){
     document.body.classList.add('going');
     var v=VER[url];
@@ -259,7 +259,7 @@ footer{
     '/g/t1h010201001/':[
       '/g/t1h010201001/assets/index-B8utQ9Yu.js?v=20261225g',
       '/g/t1h010201001/assets/index-B32woP8n.css',
-      '/g/t1h010201001/assets/model-upload.js?v=20261226e',
+      '/g/t1h010201001/assets/model-upload.js?v=20261226f',
       '/g/t1h010201001/assets/vendor/three.module.js',
       '/g/t1h010201001/assets/vendor/jsm/loaders/GLTFLoader.js',
       '/g/t1h010201001/assets/vendor/jsm/controls/OrbitControls.js',

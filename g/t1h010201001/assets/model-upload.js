@@ -300,6 +300,9 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
 .sidebar .notes{font-size:18px!important;line-height:1.7;}
 .sidebar .review-note{font-size:17px;line-height:1.7;}
 .sidebar .page-actions button{font-size:18px!important;}
+.sidebar p.body[data-editable]{border-radius:6px;cursor:text;transition:background .15s;}
+.sidebar p.body[data-editable]:hover{background:#f6f1e4;}
+.sidebar p.body[data-editable]:focus{outline:2px solid #d9cdb5;outline-offset:6px;background:#fffdf8;}
 .ep-btn{background:#f6f2e7;border-color:#e8e1d2;color:#5f594a;}
 .ep-btn:hover{background:#efe9da;}
 .ep-btn.active,.ep-btn.primary{background:#0b1e3b;border-color:#0b1e3b;color:#fff;}
@@ -5762,3 +5765,66 @@ function boot() {
 }
 
 boot();
+
+// 步骤说明文字可直接编辑；修改保存在本浏览器，刷新后保留，清空即恢复原文
+(function () {
+  const EDIT_KEY = 't3d-body-edits-v1';
+  const BODY = '.sidebar p.body[data-editable]';
+  const readEdits = () => { try { return JSON.parse(localStorage.getItem(EDIT_KEY) || '{}'); } catch (e) { return {}; } };
+  const writeEdits = (m) => { try { localStorage.setItem(EDIT_KEY, JSON.stringify(m)); } catch (e) {} };
+  const stepNumOf = (sb) => {
+    const k = sb.querySelector('.kicker');
+    const m = k && /STEP\s+(\d+)/.exec(k.textContent);
+    return m ? String(Number(m[1])) : null;
+  };
+  function prepare() {
+    const sb = document.querySelector('.sidebar');
+    const p = sb && sb.querySelector('p.body');
+    if (!p) return;
+    const step = stepNumOf(sb);
+    if (!step || p.dataset.editable === step) return;
+    p.dataset.orig = p.textContent;
+    p.dataset.editable = step;
+    const saved = readEdits()[step];
+    if (typeof saved === 'string' && saved.trim()) p.textContent = saved;
+    p.contentEditable = 'true';
+    p.spellcheck = false;
+    p.title = '点击即可修改本步说明文字';
+  }
+  document.addEventListener('input', (e) => {
+    const p = e.target.closest && e.target.closest(BODY);
+    if (!p) return;
+    const m = readEdits();
+    const text = p.textContent.trim();
+    if (text) m[p.dataset.editable] = text; else delete m[p.dataset.editable];
+    writeEdits(m);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.closest && e.target.closest(BODY)) e.preventDefault();
+  });
+  document.addEventListener('paste', (e) => {
+    if (!(e.target.closest && e.target.closest(BODY))) return;
+    e.preventDefault();
+    const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, t.replace(/\s+/g, ' '));
+  });
+  document.addEventListener('focusout', (e) => {
+    const p = e.target.closest && e.target.closest(BODY);
+    if (!p || p.textContent.trim()) return;
+    p.textContent = p.dataset.orig;
+    const m = readEdits();
+    delete m[p.dataset.editable];
+    writeEdits(m);
+  }, true);
+  let raf = 0;
+  const schedule = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; prepare(); });
+  };
+  const start = () => {
+    new MutationObserver(schedule).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+    prepare();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
