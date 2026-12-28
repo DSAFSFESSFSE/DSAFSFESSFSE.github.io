@@ -5305,7 +5305,7 @@ function installHotkeys() {
 }
 
 /* ---------------- 默认内容：新访问者按步骤按需下载模型，不再整包导入 34 MB 存档 ---------------- */
-const SEED_VERSION = '20261226-video-step12';
+const SEED_VERSION = '20261228-archive';
 const MANIFEST_URL = '/g/t1h010201001/models/index.json';
 const MANIFEST_DONE_KEY = 't3d-manifest-steps';
 let manifestPromise = null;
