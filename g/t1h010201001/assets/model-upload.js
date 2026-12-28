@@ -329,13 +329,14 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
   .timeline{height:76px;min-height:76px;gap:10px;padding:10px 12px;}
   .play-button{min-width:140px;padding:13px 14px;font-size:16px;}
   .replay{font-size:20px;padding:8px;}
-  .stepbar{height:128px;padding:12px;gap:10px;}
-  .jump{width:100px;padding-right:8px;}
-  .jump label{font-size:11px;letter-spacing:.5px;}
-  .jump select{font-size:15px;max-width:90px;}
-  .step-card{width:210px;gap:10px;padding:12px;}
-  .step-card .num{width:30px;height:30px;font-size:14px;}
-  .step-card .step-name{font-size:16px;line-height:1.4;}
+  .stepbar{height:auto;flex-wrap:wrap;gap:8px;padding:10px 12px;}
+  .jump{width:100%;display:flex;align-items:center;gap:10px;border-right:0;padding:0;}
+  .jump label{margin:0;font-size:12px;letter-spacing:.5px;}
+  .jump select{flex:1;max-width:none;font-size:16px;}
+  .steprail{flex:none;width:100%;}
+  .step-card{width:168px;gap:8px;padding:10px;}
+  .step-card .num{width:28px;height:28px;font-size:14px;}
+  .step-card .step-name{font-size:15px;line-height:1.35;}
 }
 .ep-btn{background:#f6f2e7;border-color:#e8e1d2;color:#5f594a;}
 .ep-btn:hover{background:#efe9da;}
