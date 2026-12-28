@@ -337,6 +337,15 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
   .step-card{width:168px;gap:8px;padding:10px;}
   .step-card .num{width:28px;height:28px;font-size:14px;}
   .step-card .step-name{font-size:15px;line-height:1.35;}
+  .assembly{height:calc(30dvh + 150px);min-height:340px;}
+  .sidebar .body{font-size:26px!important;line-height:1.6;}
+  .sidebar h2{font-size:32px!important;}
+  .sidebar .section-heading{font-size:15px!important;}
+  .sidebar .part{font-size:20px!important;}
+  .sidebar .hardware-card strong{font-size:22px!important;}
+  .sidebar .hardware-card span.spec{font-size:17px!important;}
+  .sidebar .callout{font-size:23px!important;line-height:1.6;}
+  .sidebar .notes{font-size:22px!important;}
 }
 .ep-btn{background:#f6f2e7;border-color:#e8e1d2;color:#5f594a;}
 .ep-btn:hover{background:#efe9da;}
