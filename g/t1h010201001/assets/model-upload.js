@@ -303,6 +303,25 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
 .sidebar p.body[data-editable]{border-radius:6px;cursor:text;transition:background .15s;}
 .sidebar p.body[data-editable]:hover{background:#f6f1e4;}
 .sidebar p.body[data-editable]:focus{outline:2px solid #d9cdb5;outline-offset:6px;background:#fffdf8;}
+/* 底部播放条与步骤栏放大（老年读者）：仅桌面宽屏生效 */
+@media (min-width:1051px){
+  .timeline{height:96px;min-height:96px;gap:18px;padding:14px 25px;}
+  .play-button{min-width:190px;padding:16px 22px;font-size:20px;}
+  .replay{font-size:24px;padding:10px;}
+  #narration{font-size:22px;padding:8px;}
+  .timeline input{height:8px;}
+  .phase-cell{min-width:290px;}
+  .phase{font-size:18px;}
+  .phase-en{font-size:14px;}
+  .stepbar{height:148px;gap:14px;padding:14px 20px;}
+  .jump{width:190px;padding-right:14px;}
+  .jump label{font-size:13px;letter-spacing:.8px;}
+  .jump select{font-size:18px;max-width:170px;}
+  .step-card{width:220px;gap:12px;padding:14px;}
+  .step-card .num{width:34px;height:34px;font-size:15px;}
+  .step-card .step-name{font-size:16px;line-height:1.4;}
+  .step-card small{font-size:12px;}
+}
 .ep-btn{background:#f6f2e7;border-color:#e8e1d2;color:#5f594a;}
 .ep-btn:hover{background:#efe9da;}
 .ep-btn.active,.ep-btn.primary{background:#0b1e3b;border-color:#0b1e3b;color:#fff;}
