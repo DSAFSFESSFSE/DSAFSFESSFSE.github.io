@@ -329,17 +329,17 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
   .timeline{height:76px;min-height:76px;gap:10px;padding:10px 12px;}
   .play-button{min-width:140px;padding:13px 14px;font-size:16px;}
   .replay{font-size:20px;padding:8px;}
-  .stepbar{height:auto;flex-wrap:wrap;gap:8px;padding:10px 12px;}
+  .stepbar{height:auto;flex-wrap:wrap;gap:6px;padding:8px 12px 6px;}
   .jump{width:100%;display:flex;align-items:center;gap:10px;border-right:0;padding:0;}
-  .jump label{margin:0;font-size:12px;letter-spacing:.5px;}
+  .jump label{display:none!important;}
   .jump select{flex:1;max-width:none;font-size:16px;}
-  .steprail{flex:none;width:100%;}
+  .steprail{flex:none;width:100%;scrollbar-width:none;}
   .step-card{width:168px;gap:8px;padding:10px;}
   .step-card .num{width:28px;height:28px;font-size:14px;}
   .step-card .step-name{font-size:15px;line-height:1.35;}
-  .assembly{height:calc(30dvh + 150px);min-height:340px;}
+  .assembly{height:calc(24dvh + 120px);min-height:320px;}
   .sidebar .body{font-size:26px!important;line-height:1.6;}
-  .sidebar h2{font-size:32px!important;}
+  .sidebar h2{font-size:26px!important;}
   .sidebar .section-heading{font-size:15px!important;}
   .sidebar .part{font-size:20px!important;}
   .sidebar .hardware-card strong{font-size:22px!important;}
