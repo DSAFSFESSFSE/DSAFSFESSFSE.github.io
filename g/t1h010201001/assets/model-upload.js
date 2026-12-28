@@ -322,6 +322,21 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
   .step-card .step-name{font-size:16px;line-height:1.4;}
   .step-card small{font-size:12px;}
 }
+/* 步骤卡片不显示底部小字（MANUAL 页码） */
+.step-card small{display:none!important;}
+/* 手机端底部播放条与步骤卡片放大 */
+@media (max-width:760px){
+  .timeline{height:76px;min-height:76px;gap:10px;padding:10px 12px;}
+  .play-button{min-width:140px;padding:13px 14px;font-size:16px;}
+  .replay{font-size:20px;padding:8px;}
+  .stepbar{height:128px;padding:12px;gap:10px;}
+  .jump{width:100px;padding-right:8px;}
+  .jump label{font-size:11px;letter-spacing:.5px;}
+  .jump select{font-size:15px;max-width:90px;}
+  .step-card{width:210px;gap:10px;padding:12px;}
+  .step-card .num{width:30px;height:30px;font-size:14px;}
+  .step-card .step-name{font-size:16px;line-height:1.4;}
+}
 .ep-btn{background:#f6f2e7;border-color:#e8e1d2;color:#5f594a;}
 .ep-btn:hover{background:#efe9da;}
 .ep-btn.active,.ep-btn.primary{background:#0b1e3b;border-color:#0b1e3b;color:#fff;}
