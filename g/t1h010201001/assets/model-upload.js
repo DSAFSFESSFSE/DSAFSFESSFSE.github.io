@@ -334,10 +334,14 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
   .jump label{display:none!important;}
   .jump select{flex:1;max-width:none;font-size:16px;}
   .steprail{flex:none;width:100%;scrollbar-width:none;}
-  .step-card{width:168px;gap:8px;padding:10px;}
-  .step-card .num{width:28px;height:28px;font-size:14px;}
-  .step-card .step-name{font-size:15px;line-height:1.35;}
-  .assembly{height:calc(24dvh + 120px);min-height:320px;}
+  .step-card{width:150px;gap:6px;padding:8px;}
+  .step-card .num{width:24px;height:24px;font-size:12px;}
+  .step-card .step-name{font-size:14px;line-height:1.35;}
+  .assembly{height:calc(24dvh + 160px);min-height:360px;}
+  .stage-top{height:auto!important;min-height:0!important;padding:8px 14px 2px;gap:2px;}
+  .stage-top h1{font-size:17px!important;margin-bottom:2px;max-width:100%;}
+  .stage-top .meta{font-size:9px;}
+  .stage-top .kicker{margin-bottom:3px;}
   .sidebar .body{font-size:26px!important;line-height:1.6;}
   .sidebar h2{font-size:26px!important;}
   .sidebar .section-heading{font-size:15px!important;}
