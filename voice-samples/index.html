@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 步语音样本 · 选择一个</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font-family: "Microsoft YaHei", Arial, sans-serif; background: #faf8f2; color: #10151c; }
+  main { max-width: 820px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 30px; margin: 0 0 8px; }
+  .lead { color: #5f6b7a; font-size: 17px; line-height: 1.6; margin: 0 0 22px; }
+  .text { background: #fffdf8; border: 1px solid #ece6d9; border-radius: 10px; padding: 16px 18px; font-size: 17px; line-height: 1.7; color: #3a4350; margin-bottom: 30px; }
+  .text b { display: block; font-size: 13px; letter-spacing: 1.2px; color: #8b8574; margin-bottom: 8px; }
+  .card { background: #fffdf8; border: 1px solid #e2d7c1; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 21px; margin: 0 0 6px; }
+  .card p { margin: 0 0 12px; color: #5f6b7a; font-size: 16px; line-height: 1.55; }
+  .tag { display: inline-block; font-size: 13px; padding: 2px 9px; border-radius: 999px; background: #f0e9d8; color: #5f5744; margin-left: 8px; vertical-align: middle; }
+  .tag.rec { background: #274d86; color: #fff; }
+  audio { width: 100%; }
+  .group { font-size: 13px; letter-spacing: 1.4px; color: #8b8574; margin: 26px 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>第 1 步语音样本</h1>
+  <p class="lead">下面 5 个版本朗读的是同一段文字（Assemble the post base 的说明）。点播放听一听，选一个告诉我编号即可。</p>
+
+  <div class="text"><b>朗读文字</b>Slide spike cap A1 up over the bottom end of post 20 in the direction shown in the diagram. Place spike plate A2 at the bottom of the post, so that its four tabs wrap around the post. Drive four self-tapping screws DD through the holes in the tabs, into the post. Finally, push A1 down, so that it covers A2 and the screws. Install all four posts the same way.</div>
+
+  <div class="group">本机声音（当前线上版本）</div>
+  <div class="card">
+    <h2>① Zira · 放慢并加停顿<span class="tag">当前线上</span></h2>
+    <p>Windows 自带的女声，语速放慢，句子之间有停顿。仍然偏电子感。</p>
+    <audio controls preload="metadata" src="1-zira-slow.mp3"></audio>
+  </div>
+
+  <div class="group">Kokoro 神经网络语音（本机运行，更自然）</div>
+  <div class="card">
+    <h2>② Heart · 温暖亲切<span class="tag rec">推荐</span></h2>
+    <p>语调柔和、句子之间有自然起伏，适合给老年读者听。</p>
+    <audio controls preload="metadata" src="2-kokoro-af_heart.mp3"></audio>
+  </div>
+  <div class="card">
+    <h2>③ Bella · 清晰明快</h2>
+    <p>吐字清楚，节奏稍快，接近专业讲解的感觉。</p>
+    <audio controls preload="metadata" src="2-kokoro-af_bella.mp3"></audio>
+  </div>
+  <div class="card">
+    <h2>④ Nicole · 沉稳平和</h2>
+    <p>语速偏慢、停顿多，但整体时长最长。</p>
+    <audio controls preload="metadata" src="2-kokoro-af_nicole.mp3"></audio>
+  </div>
+  <div class="card">
+    <h2>⑤ Sarah · 利落干脆</h2>
+    <p>句子短促、收尾利落，像操作指导。</p>
+    <audio controls preload="metadata" src="2-kokoro-af_sarah.mp3"></audio>
+  </div>
+</main>
+</body>
+</html>
