@@ -296,13 +296,13 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
 .sidebar .hardware-card span.spec{font-size:16px!important;margin-top:6px;}
 .sidebar .hardware-card .qty{font-size:18px!important;}
 .sidebar .empty-hardware{font-size:18px!important;}
-.sidebar .callout{font-size:21px!important;line-height:1.65;padding:16px 18px;}
-.sidebar .notes{font-size:18px!important;line-height:1.7;}
+.sidebar .callout{font-size:23px!important;line-height:1.65;padding:16px 18px;}
+.sidebar .notes{font-size:23px!important;line-height:1.65;}
 .sidebar .review-note{font-size:17px;line-height:1.7;}
 .sidebar .page-actions button{font-size:18px!important;}
-.sidebar p.body[data-editable]{border-radius:6px;cursor:text;transition:background .15s;}
-.sidebar p.body[data-editable]:hover{background:#f6f1e4;}
-.sidebar p.body[data-editable]:focus{outline:2px solid #d9cdb5;outline-offset:6px;background:#fffdf8;}
+.sidebar [data-editable]{border-radius:6px;cursor:text;transition:background .15s;}
+.sidebar [data-editable]:hover{background:#f6f1e4;}
+.sidebar [data-editable]:focus{outline:2px solid #d9cdb5;outline-offset:6px;background:#fffdf8;}
 /* 底部播放条与步骤栏放大（老年读者）：仅桌面宽屏生效 */
 @media (min-width:1051px){
   .timeline{height:96px;min-height:96px;gap:18px;padding:14px 25px;}
@@ -348,8 +348,8 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
   .sidebar .part{font-size:20px!important;}
   .sidebar .hardware-card strong{font-size:22px!important;}
   .sidebar .hardware-card span.spec{font-size:17px!important;}
-  .sidebar .callout{font-size:23px!important;line-height:1.6;}
-  .sidebar .notes{font-size:22px!important;}
+  .sidebar .callout{font-size:26px!important;line-height:1.6;}
+  .sidebar .notes{font-size:26px!important;}
 }
 .ep-btn{background:#f6f2e7;border-color:#e8e1d2;color:#5f594a;}
 .ep-btn:hover{background:#efe9da;}
@@ -5814,10 +5814,11 @@ function boot() {
 
 boot();
 
-// 步骤说明文字可直接编辑；修改保存在本浏览器，刷新后保留，清空即恢复原文
+// 步骤说明、注意事项文字可直接编辑；修改保存在本浏览器，刷新后保留，清空即恢复原文
 (function () {
   const EDIT_KEY = 't3d-body-edits-v1';
-  const BODY = '.sidebar p.body[data-editable]';
+  const SEL = '.sidebar p.body, .sidebar .callout, .sidebar .notes li';
+  const BODY = '.sidebar [data-editable]';
   const readEdits = () => { try { return JSON.parse(localStorage.getItem(EDIT_KEY) || '{}'); } catch (e) { return {}; } };
   const writeEdits = (m) => { try { localStorage.setItem(EDIT_KEY, JSON.stringify(m)); } catch (e) {} };
   const stepNumOf = (sb) => {
@@ -5825,26 +5826,38 @@ boot();
     const m = k && /STEP\s+(\d+)/.exec(k.textContent);
     return m ? String(Number(m[1])) : null;
   };
+  const partOf = (el, sb) => {
+    if (el.matches('p.body')) return 'body';
+    if (el.matches('.callout')) return 'callout';
+    return 'note' + [...sb.querySelectorAll('.notes li')].indexOf(el);
+  };
   function prepare() {
     const sb = document.querySelector('.sidebar');
-    const p = sb && sb.querySelector('p.body');
-    if (!p) return;
+    if (!sb) return;
     const step = stepNumOf(sb);
-    if (!step || p.dataset.editable === step) return;
-    p.dataset.orig = p.textContent;
-    p.dataset.editable = step;
-    const saved = readEdits()[step];
-    if (typeof saved === 'string' && saved.trim()) p.textContent = saved;
-    p.contentEditable = 'true';
-    p.spellcheck = false;
-    p.title = '点击即可修改本步说明文字';
+    if (!step) return;
+    sb.querySelectorAll(SEL).forEach((el) => {
+      const tag = step + '|' + partOf(el, sb);
+      if (el.dataset.editable === tag) return;
+      el.dataset.orig = el.textContent;
+      el.dataset.editable = tag;
+      const edits = readEdits();
+      let saved = edits[tag];
+      if (saved === undefined && tag.endsWith('|body')) saved = edits[step];
+      if (typeof saved === 'string' && saved.trim()) el.textContent = saved;
+      el.contentEditable = 'true';
+      el.spellcheck = false;
+      el.title = '点击即可修改';
+    });
   }
   document.addEventListener('input', (e) => {
-    const p = e.target.closest && e.target.closest(BODY);
-    if (!p) return;
+    const el = e.target.closest && e.target.closest(BODY);
+    if (!el) return;
     const m = readEdits();
-    const text = p.textContent.trim();
-    if (text) m[p.dataset.editable] = text; else delete m[p.dataset.editable];
+    const text = el.textContent.trim();
+    const tag = el.dataset.editable;
+    if (text) m[tag] = text; else delete m[tag];
+    if (tag.endsWith('|body')) delete m[tag.split('|')[0]];
     writeEdits(m);
   });
   document.addEventListener('keydown', (e) => {
@@ -5857,11 +5870,11 @@ boot();
     document.execCommand('insertText', false, t.replace(/\s+/g, ' '));
   });
   document.addEventListener('focusout', (e) => {
-    const p = e.target.closest && e.target.closest(BODY);
-    if (!p || p.textContent.trim()) return;
-    p.textContent = p.dataset.orig;
+    const el = e.target.closest && e.target.closest(BODY);
+    if (!el || el.textContent.trim()) return;
+    el.textContent = el.dataset.orig;
     const m = readEdits();
-    delete m[p.dataset.editable];
+    delete m[el.dataset.editable];
     writeEdits(m);
   }, true);
   let raf = 0;
