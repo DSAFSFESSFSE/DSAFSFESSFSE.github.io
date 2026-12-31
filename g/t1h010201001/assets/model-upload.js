@@ -5334,7 +5334,7 @@ function installHotkeys() {
 }
 
 /* ---------------- 默认内容：新访问者按步骤按需下载模型，不再整包导入 34 MB 存档 ---------------- */
-const SEED_VERSION = '20261228-archive';
+const SEED_VERSION = '20261231-archive2';
 const MANIFEST_URL = '/g/t1h010201001/models/index.json';
 const MANIFEST_DONE_KEY = 't3d-manifest-steps';
 let manifestPromise = null;
@@ -5751,7 +5751,7 @@ function stopListen() {
 
 // 各步语音的时长（秒），与 audio/step-NN.mp3 一一对应；浏览器读不到时长时用它
 const NARRATION_SEC = {
-  1: 16.93, 2: 8.22, 3: 7.75, 4: 7.5, 5: 6.1, 6: 7, 7: 7.1, 8: 8.13, 9: 7.42, 10: 6.72,
+  1: 24.35, 2: 8.22, 3: 7.75, 4: 7.5, 5: 6.1, 6: 7, 7: 7.1, 8: 8.13, 9: 7.42, 10: 6.72,
   11: 5.22, 12: 5.45, 13: 5.17, 14: 4.85, 15: 5.15, 16: 5.83, 17: 5.4, 18: 4.8, 19: 4.88, 20: 5.63,
   21: 4.35, 22: 4.1, 23: 5.38, 24: 6.03, 25: 4.58, 26: 6.63,
 };
@@ -5819,6 +5819,10 @@ boot();
   const EDIT_KEY = 't3d-body-edits-v1';
   const SEL = '.sidebar p.body, .sidebar .callout';
   const BODY = '.sidebar [data-editable]';
+  const SEED_TEXT = {
+    '1|body': 'Slide spike cap A1 up over the bottom end of post 20 in the direction shown in the diagram. Place spike plate A2 at the bottom of the post so that its four tabs wrap around the post. Drive four self-tapping screws DD through the holes in the tabs into the post. Finally, push A1 down so that it covers A2 and the screws. Install all four posts the same way.',
+    '1|callout': 'A1 must be slipped on before A2 is installed; push A1 down to cover only after A2 and DD are fixed. All four tabs of spike plate A2 must wrap around the post, and the plate must sit flush against the bottom of the post.',
+  };
   const readEdits = () => { try { return JSON.parse(localStorage.getItem(EDIT_KEY) || '{}'); } catch (e) { return {}; } };
   const writeEdits = (m) => { try { localStorage.setItem(EDIT_KEY, JSON.stringify(m)); } catch (e) {} };
   const stepNumOf = (sb) => {
@@ -5846,11 +5850,12 @@ boot();
         const plain = el.textContent.replace(/^\s*Notes\s*[:：]\s*/i, '');
         if (plain !== el.textContent) el.textContent = plain;
       }
-      el.dataset.orig = el.textContent;
+      el.dataset.orig = SEED_TEXT[tag] || el.textContent;
       el.dataset.editable = tag;
       const edits = readEdits();
       let saved = edits[tag];
       if (saved === undefined && tag.endsWith('|body')) saved = edits[step];
+      if (saved === undefined) saved = SEED_TEXT[tag];
       if (typeof saved === 'string' && saved.trim()) el.textContent = saved;
       el.contentEditable = 'true';
       el.spellcheck = false;
