@@ -297,8 +297,8 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
 .sidebar .hardware-card .qty{font-size:18px!important;}
 .sidebar .empty-hardware{font-size:18px!important;}
 .sidebar .callout{font-size:23px!important;line-height:1.65;padding:16px 18px;}
-.sidebar .notes{font-size:23px!important;line-height:1.65;}
-.sidebar .review-note{font-size:17px;line-height:1.7;}
+.sidebar .notes,.sidebar .review-note{display:none!important;}
+.sidebar .source-button img{height:300px!important;}
 .sidebar .page-actions button{font-size:18px!important;}
 .sidebar [data-editable]{border-radius:6px;cursor:text;transition:background .15s;}
 .sidebar [data-editable]:hover{background:#f6f1e4;}
@@ -349,7 +349,7 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
   .sidebar .hardware-card strong{font-size:22px!important;}
   .sidebar .hardware-card span.spec{font-size:17px!important;}
   .sidebar .callout{font-size:26px!important;line-height:1.6;}
-  .sidebar .notes{font-size:26px!important;}
+  .sidebar .source-button img{height:260px!important;}
 }
 .ep-btn{background:#f6f2e7;border-color:#e8e1d2;color:#5f594a;}
 .ep-btn:hover{background:#efe9da;}
@@ -5817,7 +5817,7 @@ boot();
 // 步骤说明、注意事项文字可直接编辑；修改保存在本浏览器，刷新后保留，清空即恢复原文
 (function () {
   const EDIT_KEY = 't3d-body-edits-v1';
-  const SEL = '.sidebar p.body, .sidebar .callout, .sidebar .notes li';
+  const SEL = '.sidebar p.body, .sidebar .callout';
   const BODY = '.sidebar [data-editable]';
   const readEdits = () => { try { return JSON.parse(localStorage.getItem(EDIT_KEY) || '{}'); } catch (e) { return {}; } };
   const writeEdits = (m) => { try { localStorage.setItem(EDIT_KEY, JSON.stringify(m)); } catch (e) {} };
@@ -5826,19 +5826,26 @@ boot();
     const m = k && /STEP\s+(\d+)/.exec(k.textContent);
     return m ? String(Number(m[1])) : null;
   };
-  const partOf = (el, sb) => {
-    if (el.matches('p.body')) return 'body';
-    if (el.matches('.callout')) return 'callout';
-    return 'note' + [...sb.querySelectorAll('.notes li')].indexOf(el);
-  };
+  const partOf = (el) => (el.matches('p.body') ? 'body' : 'callout');
   function prepare() {
     const sb = document.querySelector('.sidebar');
     if (!sb) return;
     const step = stepNumOf(sb);
     if (!step) return;
     sb.querySelectorAll(SEL).forEach((el) => {
-      const tag = step + '|' + partOf(el, sb);
+      const tag = step + '|' + partOf(el);
       if (el.dataset.editable === tag) return;
+      if (el.matches('.callout')) {
+        const prev = el.previousElementSibling;
+        if (!(prev && prev.classList.contains('note-label'))) {
+          const h = document.createElement('h3');
+          h.className = 'section-heading note-label';
+          h.textContent = 'Notes';
+          el.before(h);
+        }
+        const plain = el.textContent.replace(/^\s*Notes\s*[:：]\s*/i, '');
+        if (plain !== el.textContent) el.textContent = plain;
+      }
       el.dataset.orig = el.textContent;
       el.dataset.editable = tag;
       const edits = readEdits();
