@@ -300,9 +300,6 @@ header{background:#fffdf8!important;border-bottom:1px solid #ece6d9;}
 .sidebar .notes,.sidebar .review-note{display:none!important;}
 .sidebar .source-button img{height:300px!important;}
 .sidebar .page-actions button{font-size:18px!important;}
-.sidebar [data-editable]{border-radius:6px;cursor:text;transition:background .15s;}
-.sidebar [data-editable]:hover{background:#f6f1e4;}
-.sidebar [data-editable]:focus{outline:2px solid #d9cdb5;outline-offset:6px;background:#fffdf8;}
 /* 底部播放条与步骤栏放大（老年读者）：仅桌面宽屏生效 */
 @media (min-width:1051px){
   .timeline{height:96px;min-height:96px;gap:18px;padding:14px 25px;}
@@ -5857,9 +5854,6 @@ boot();
       if (saved === undefined && tag.endsWith('|body')) saved = edits[step];
       if (saved === undefined) saved = SEED_TEXT[tag];
       if (typeof saved === 'string' && saved.trim()) el.textContent = saved;
-      el.contentEditable = 'true';
-      el.spellcheck = false;
-      el.title = '点击即可修改';
     });
   }
   document.addEventListener('input', (e) => {
